@@ -15,3 +15,7 @@ __pycache__/
 .ruff_cache/
 .DS_Store
 Thumbs.db
+
+# Keep downloaded corpora, encoder files and reproduction runs local.
+Emotion_Classification_Project/everyday/.cache/
+Emotion_Classification_Project/everyday/rerun/

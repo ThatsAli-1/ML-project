@@ -1,0 +1,8 @@
+{
+  "folds.csv": "c4e263f2a4ce42ce79210ecb164664cb320cf01e57a53e46f2d68804c2c93d7c",
+  "thresholds.csv": "75bf9825174d492a2d63d243b06a6d8ac071171165962fe6e5fae15ef744a062",
+  "selection.json": "7859921afafe77be3020151f63fd4b4b8439eebb4b695ce3616a15917d484a0e",
+  "predictions.csv": "402a7ff9edf655da1fda8d8992c87b987943209dd6a7bbd75b4c66c9b91fd2f9",
+  "metrics.json": "53204e60a94eca3a4d8776800bac4ee138fbb91b630d67b687f214ffce893d0b",
+  "classifier.joblib": "bee1f0a4895df1a1afdb01ec3e97048618a9016e0ab472c01adc434ddfcb8f51"
+}
