@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from report_generation.error_review import check_review
+from report_generation.social_evidence import read_evidence
 from report_generation.vocabulary import inspect_cutoff
 from src.data_loader import LABELS, load_config, load_data, profile, sha256
 from src.feature_extraction import make_vectorizer
@@ -362,14 +363,37 @@ def verify(dataset, reference, strict=False):
     if changes:
         lines.append("Software differences from the paper run")
         lines.extend(changes)
+    lines.extend(check_second_study(test, reference["dataset_sha256"]))
     return lines
+
+
+def check_second_study(test, dataset_hash):
+    """Bind the primary post-hoc check and the independent release to the paper."""
+    from everyday.experiment import FEEL
+    from everyday.verify import verify as verify_comments
+
+    reference, _, selection, _ = read_evidence()
+    predictions = csv("predictions.csv").set_index("source_id").loc[test.source_id]
+    right = predictions["Linear SVM"].to_numpy() == test.label.to_numpy()
+    has_feel = test.text.str.contains(FEEL).to_numpy()
+    counts = {
+        name: {"n": int(mask.sum()), "correct": int(right[mask].sum())}
+        for name, mask in [("feel", has_feel), ("no_feel", ~has_feel)]
+    }
+    check(counts, reference["primary_slices"], "primary wording analysis")
+    check(selection["kaggle_sha256"], dataset_hash, "shared source")
+    verify_comments()
+    return [
+        "Primary wording analysis matched the original test rows and predictions.",
+        "Follow-up files, fold ranking, development threshold and both held-out sources verified.",
+    ]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=ROOT / "data" / "text.csv")
     parser.add_argument(
-        "--paper", type=Path, help="Also check tables and charts in the original DOCX."
+        "--paper", type=Path, help="Also check the title, tables and charts in the submitted DOCX."
     )
     parser.add_argument(
         "--strict-reference", action="store_true", help="Also check original run bytes."

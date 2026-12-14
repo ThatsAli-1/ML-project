@@ -1,1 +1,1 @@
-"""Reproducible six-class Twitter emotion study."""
+"""Primary six-class experiment for the social media emotion study."""

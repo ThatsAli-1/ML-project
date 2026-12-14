@@ -2,8 +2,9 @@
 
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
-from docx.enum.text import WD_ALIGN_PARAGRAPH as Align, WD_TAB_ALIGNMENT
-from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH as Align
+from docx.enum.text import WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
@@ -63,7 +64,7 @@ def initialize(title, authors):
         ("Heading 2", SANS, 13, True, BLACK, 9, 5, 1.06),
         ("Caption", SANS, 9.5, False, SLATE, 6, 7, 1.12),
         ("Data", SANS, 9.5, False, NAVY, 0, 0, 1.08),
-        ("Reference", SERIF, 10.5, False, "151E24", 0, 7, 1.10),
+        ("Reference", SERIF, 10.5, False, "151E24", 0, 5, 1.08),
         ("Running", SANS, 8.5, True, BLACK, 0, 0, 1.0),
         ("Equation", SERIF, 12, False, NAVY, 1, 7, 1.08),
     ]:
@@ -81,7 +82,7 @@ def initialize(title, authors):
             pr.remove(border)
     for p, left, right in [
         (sec.header.paragraphs[0], "KING FAISAL UNIVERSITY", "COMPUTER SCIENCE   /   CS-415"),
-        (sec.footer.paragraphs[0], "Emotion classification in Twitter text", ""),
+        (sec.footer.paragraphs[0], "Emotion classification in social media text", ""),
     ]:
         p.style = "Running"
         p.paragraph_format.tab_stops.add_tab_stop(Inches(WIDTH), WD_TAB_ALIGNMENT.RIGHT)

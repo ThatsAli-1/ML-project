@@ -1,0 +1,17 @@
+{
+  "sha256": {
+    "everyday/release/checksums.json": "fb82b6bdb6b7142079dd3c296e5f667aa9965478a3e4ded2e5f4eeb92e0eaa41",
+    "everyday/comparison.png": "3c146c1a075ed1d3e1d548210a7284ead4d64ce470b3b5906cd841253ce9b5c6"
+  },
+  "primary_slices": {
+    "feel": {
+      "n": 3952,
+      "correct": 3800
+    },
+    "no_feel": {
+      "n": 48,
+      "correct": 21
+    }
+  },
+  "neutral_training": 12696
+}

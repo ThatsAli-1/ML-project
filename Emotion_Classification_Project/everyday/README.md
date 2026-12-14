@@ -1,10 +1,10 @@
-# Everyday English emotion classifier
+# Experiment 2 · Emotion classification in everyday social media comments
 
-This optional model helps with short English comments. It predicts sadness, joy, love, anger, fear or surprise. If an auxiliary neutral score wins or two labels tie, it responds **uncertain**. The result describes patterns in text and cannot establish what a person feels.
+The second model in *Emotion Classification in Social Media Text Using Machine Learning* helps with short English comments. It predicts sadness, joy, love, anger, fear or surprise. If an auxiliary neutral score wins or two labels tie, it responds **uncertain**. The result describes patterns in text and cannot establish what a person feels.
 
 ## Try it in Git Bash
 
-Use the [updated repository](https://github.com/ThatsAli-1/ML-project/archive/refs/heads/main.zip). The original course ZIP is frozen. Open the folder containing both `predict.py` and the `everyday` directory. With the original Python 3.12 environment activated, run
+Both the project ZIP and the [GitHub repository](https://github.com/ThatsAli-1/ML-project) include this experiment. If you downloaded the full submission, extract the project ZIP inside `02_Source_Code` first. Open the folder containing both `predict.py` and the `everyday` directory. With the original Python 3.12 environment activated, run
 
 ```bash
 python -m everyday --interactive --compare
@@ -30,7 +30,7 @@ python -m everyday.verify
 python -m pytest tests/ everyday/ -q
 ```
 
-The [executed walkthrough](Walkthrough.ipynb) shows the comparison, threshold choice and error counts. Only load joblib files from a trusted copy. Run `python predict.py --interactive` for the unchanged paper model.
+The [executed walkthrough](Walkthrough.ipynb) shows the comparison, threshold choice and error counts. Only load joblib files from a trusted copy. Run `python predict.py --interactive` for the unchanged Experiment 1 model.
 
 ## Held-out comparison
 
@@ -57,11 +57,11 @@ The system scores the six emotions and an auxiliary neutral class. It issues a l
 - **Neutral comments.** The model withheld a label on 1,481 of 1,584 (93.50%). The remaining 103 neutral comments received an emotion.
 - **Across both groups.** Of 532 emotion labels actually shown, 374 were correct (70.30% precision). Of the 622 emotional comments, 374 received a correct label (60.13% recall). This distinction matters when deciding how to use the demo.
 
-## Why this experiment is separate
+## Why the paper uses two test sets for Kaggle
 
-The paper uses a fixed 20,000-message Twitter sample. An exploratory audit found that 3,952 of its 4,000 test messages contained *feel*, *feels*, *feeling*, *feelings* or *felt*. The paper SVM got 3,800 of those correct and 21 of the other 48 correct. The latter group is small and the grouping was chosen after looking at errors. Adding the word “feel” to a prompt is no guarantee of a correct prediction.
+Experiment 1 uses a fixed 20,000-message Twitter sample. An exploratory audit found that 3,952 of its 4,000 test messages contained *feel*, *feels*, *feeling*, *feelings* or *felt*. The original SVM got 3,800 of those correct and 21 of the other 48 correct. The latter group is small and the grouping was chosen after looking at errors. Adding the word “feel” to a prompt is no guarantee of a correct prediction.
 
-This follow-up asks whether a model trained on both sources can recognize the six emotions in shorter comments while retaining performance on the original type of text. It also measures how often the system declines to label neutral comments. The paper, its 95.53% score and all original artifacts remain separate. No interactive demonstration contributes to the benchmark score.
+This follow-up asks whether a model trained on both sources can recognize the six emotions in shorter comments while retaining performance on the original type of text. It also measures how often the system declines to label neutral comments. The 95.53% result is specific to the original test set. Sections 7.5, 7.6 and 8 of the revised paper report the follow-up separately. No interactive demonstration contributes to the benchmark score.
 
 ## How the study follows the book
 
@@ -104,7 +104,7 @@ The two leading configurations were effectively tied. The transformer combinatio
 
 ## Reproduce or audit
 
-Run from `Emotion_Classification_Project` in a trusted clone. Keep the original paper SVM and split manifests. The application reads the released model by default, and training writes to a separate folder.
+Run from `Emotion_Classification_Project` in a trusted copy. Keep the original paper SVM and split manifests. The application reads the released model by default, and training writes to a separate folder.
 
 1. **Verify offline.** Run `python -m everyday.verify` to check file digests, fold selection, threshold choice, prediction counts, confusion matrices, group metrics and abstentions. This does not refit a model.
 2. **Replay each decision.** Put the [Kaggle v1 CSV](../data/README.md) in `data/text.csv`. Run `python -m everyday.replay`. It obtains the pinned GoEmotions files, reconstructs the partitions and checks both deployed models one message at a time. Text digests join the predictions with the original records. The training control is scored in the saved table and refitted in step 3.

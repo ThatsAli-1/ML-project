@@ -19,4 +19,6 @@ Historical comparison (separate from paper verification) at published precision
 See milestone_comparison.csv for each old value, new value and absolute difference.
 All deterministic result files and full-precision paper metrics match.
 All archived binary and timing checksums match.
-Word tables I–X checked (264 entries). All 7 figure images match.
+Primary wording analysis matched the original test rows and predictions.
+Follow-up files, fold ranking, development threshold and both held-out sources verified.
+Word title and tables I–XIV checked (360 entries). All 4 research figure images match.

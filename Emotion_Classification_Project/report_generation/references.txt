@@ -10,3 +10,6 @@ F. Pedregosa et al., “Scikit-learn: Machine learning in Python,” J. Mach. Le
 Scikit-learn developers, “Cross-validation: Evaluating estimator performance,” scikit-learn 1.9.1 documentation, sec. 3.1. Accessed Dec. 14, 2026. [Online]. https://scikit-learn.org/1.9/modules/cross_validation.html
 Scikit-learn developers, “TfidfVectorizer,” scikit-learn 1.9.1 documentation. Accessed Dec. 14, 2026. [Online]. https://scikit-learn.org/1.9/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html
 Scikit-learn developers, “LinearSVC,” scikit-learn 1.9.1 documentation. Accessed Dec. 14, 2026. [Online]. https://scikit-learn.org/1.9/modules/generated/sklearn.svm.LinearSVC.html
+A. Géron, “Machine learning project checklist,” Hands-On Machine Learning with Scikit-Learn and PyTorch, companion repository. [Online]. https://github.com/ageron/handson-mlp/blob/main/ml-project-checklist.md
+Google Research, “GoEmotions,” dataset and official training, development and test partitions. [Dataset]. https://github.com/google-research/google-research/tree/master/goemotions/data
+Sentence Transformers, “all-MiniLM-L6-v2,” model card and pretrained sentence encoder. [Online]. https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2
