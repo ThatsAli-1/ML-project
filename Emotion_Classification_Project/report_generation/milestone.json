@@ -1,0 +1,176 @@
+{
+  "source": "ML_Project_Middle_Milestone.pdf, pages 6-8. Historical reference only.",
+  "labels": [
+    "sadness",
+    "joy",
+    "love",
+    "anger",
+    "fear",
+    "surprise"
+  ],
+  "models": {
+    "Majority baseline": {
+      "cv_mean": 0.0861,
+      "cv_std": 0.0,
+      "accuracy_pct": 34.83,
+      "macro_precision": 0.058,
+      "macro_recall": 0.1667,
+      "macro_f1": 0.0861
+    },
+    "Logistic Regression": {
+      "cv_mean": 0.9156,
+      "cv_std": 0.0059,
+      "accuracy_pct": 93.08,
+      "macro_precision": 0.9111,
+      "macro_recall": 0.9392,
+      "macro_f1": 0.9242
+    },
+    "Linear SVM": {
+      "cv_mean": 0.9429,
+      "cv_std": 0.004,
+      "accuracy_pct": 95.58,
+      "macro_precision": 0.9475,
+      "macro_recall": 0.9534,
+      "macro_f1": 0.9502,
+      "per_class": {
+        "sadness": {
+          "precision": 0.9673,
+          "recall": 0.9472,
+          "f1": 0.9571,
+          "support": 1249
+        },
+        "joy": {
+          "precision": 0.957,
+          "recall": 0.9734,
+          "f1": 0.9651,
+          "support": 1393
+        },
+        "love": {
+          "precision": 0.9173,
+          "recall": 0.9733,
+          "f1": 0.9444,
+          "support": 262
+        },
+        "anger": {
+          "precision": 0.9655,
+          "recall": 0.9415,
+          "f1": 0.9533,
+          "support": 564
+        },
+        "fear": {
+          "precision": 0.9341,
+          "recall": 0.9319,
+          "f1": 0.933,
+          "support": 426
+        },
+        "surprise": {
+          "precision": 0.9439,
+          "recall": 0.9528,
+          "f1": 0.9484,
+          "support": 106
+        }
+      },
+      "confusion_matrix": [
+        [
+          1183,
+          32,
+          11,
+          10,
+          12,
+          1
+        ],
+        [
+          17,
+          1356,
+          7,
+          6,
+          7,
+          0
+        ],
+        [
+          1,
+          4,
+          255,
+          0,
+          1,
+          1
+        ],
+        [
+          11,
+          13,
+          0,
+          531,
+          7,
+          2
+        ],
+        [
+          10,
+          10,
+          4,
+          3,
+          397,
+          2
+        ],
+        [
+          1,
+          2,
+          1,
+          0,
+          1,
+          101
+        ]
+      ]
+    },
+    "Random Forest": {
+      "cv_mean": 0.912,
+      "cv_std": 0.0048,
+      "accuracy_pct": 92.07,
+      "macro_precision": 0.8995,
+      "macro_recall": 0.9404,
+      "macro_f1": 0.918
+    }
+  },
+  "audit": {
+    "original_records": 416809,
+    "invalid_labels": 0,
+    "empty_texts": 0,
+    "conflicting_groups": 22295,
+    "conflicting_records": 44650,
+    "duplicate_records": 632,
+    "retained_records": 371527
+  },
+  "distribution": {
+    "original": [
+      121187,
+      141067,
+      34554,
+      57317,
+      47712,
+      14972
+    ],
+    "retained": [
+      116044,
+      129364,
+      24378,
+      52327,
+      39584,
+      9830
+    ],
+    "train": [
+      4998,
+      5571,
+      1050,
+      2253,
+      1705,
+      423
+    ],
+    "test": [
+      1249,
+      1393,
+      262,
+      564,
+      426,
+      106
+    ]
+  }
+}

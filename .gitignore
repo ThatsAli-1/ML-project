@@ -1,0 +1,17 @@
+# Keep the original corpus, download credentials and local setup off GitHub.
+**/data/*
+!**/data/README.md
+text.csv
+emotions.zip
+kaggle.json
+.env
+.env.*
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.ruff_cache/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,116 @@
+section,model,field,milestone,reproduced,absolute_difference,decimals,match,explanation
+model,Majority baseline,cv_mean,0.0861,0.08608780094379541,0.00001219905620459,4,True,Within printed rounding
+model,Majority baseline,cv_std,0.0,2.292069457583423e-05,0.00002292069457583423,4,True,Within printed rounding
+model,Majority baseline,accuracy_pct,34.83,34.825,0.005,2,True,Within printed rounding
+model,Majority baseline,macro_precision,0.058,0.058041666666666665,0.000041666666666665,4,True,Within printed rounding
+model,Majority baseline,macro_recall,0.1667,0.16666666666666666,0.00003333333333334,4,True,Within printed rounding
+model,Majority baseline,macro_f1,0.0861,0.08609926447864515,7.3552135485E-7,4,True,Within printed rounding
+model,Logistic Regression,cv_mean,0.9156,0.9162602609858537,0.0006602609858537,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+model,Logistic Regression,cv_std,0.0059,0.005358945220811836,0.000541054779188164,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+model,Logistic Regression,accuracy_pct,93.08,93.05,0.03,2,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+model,Logistic Regression,macro_precision,0.9111,0.9107123454364402,0.0003876545635598,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+model,Logistic Regression,macro_recall,0.9392,0.9391184334412119,0.0000815665587881,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+model,Logistic Regression,macro_f1,0.9242,0.9239855659574844,0.0002144340425156,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+model,Linear SVM,cv_mean,0.9429,0.9428191747715612,0.0000808252284388,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+model,Linear SVM,cv_std,0.004,0.004133899153312358,0.000133899153312358,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+model,Linear SVM,accuracy_pct,95.58,95.525,0.055,2,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+model,Linear SVM,macro_precision,0.9475,0.9470621026586109,0.0004378973413891,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+model,Linear SVM,macro_recall,0.9534,0.9529249222435908,0.0004750777564092,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+model,Linear SVM,macro_f1,0.9502,0.9497970825903651,0.0004029174096349,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+class,Linear SVM,sadness.precision,0.9673,0.9664758789860998,0.0008241210139002,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+class,Linear SVM,sadness.recall,0.9472,0.9463570856685348,0.0008429143314652,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+class,Linear SVM,sadness.f1,0.9571,0.9563106796116505,0.0007893203883495,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+class,Linear SVM,sadness.support,1249.0,1249.0,0,0,True,Equal to printed value
+matrix,Linear SVM,sadness->sadness,1183.0,1182.0,1,0,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+matrix,Linear SVM,sadness->joy,32.0,32.0,0,0,True,Equal to printed value
+matrix,Linear SVM,sadness->love,11.0,11.0,0,0,True,Equal to printed value
+matrix,Linear SVM,sadness->anger,10.0,11.0,1,0,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+matrix,Linear SVM,sadness->fear,12.0,12.0,0,0,True,Equal to printed value
+matrix,Linear SVM,sadness->surprise,1.0,1.0,0,0,True,Equal to printed value
+class,Linear SVM,joy.precision,0.957,0.9569513055751588,0.0000486944248412,4,True,Within printed rounding
+class,Linear SVM,joy.recall,0.9734,0.9734386216798278,0.0000386216798278,4,True,Within printed rounding
+class,Linear SVM,joy.f1,0.9651,0.9651245551601424,0.0000245551601424,4,True,Within printed rounding
+class,Linear SVM,joy.support,1393.0,1393.0,0,0,True,Equal to printed value
+matrix,Linear SVM,joy->sadness,17.0,17.0,0,0,True,Equal to printed value
+matrix,Linear SVM,joy->joy,1356.0,1356.0,0,0,True,Equal to printed value
+matrix,Linear SVM,joy->love,7.0,7.0,0,0,True,Equal to printed value
+matrix,Linear SVM,joy->anger,6.0,6.0,0,0,True,Equal to printed value
+matrix,Linear SVM,joy->fear,7.0,7.0,0,0,True,Equal to printed value
+matrix,Linear SVM,joy->surprise,0.0,0.0,0,0,True,Equal to printed value
+class,Linear SVM,love.precision,0.9173,0.9172661870503597,0.0000338129496403,4,True,Within printed rounding
+class,Linear SVM,love.recall,0.9733,0.9732824427480916,0.0000175572519084,4,True,Within printed rounding
+class,Linear SVM,love.f1,0.9444,0.9444444444444444,0.0000444444444444,4,True,Within printed rounding
+class,Linear SVM,love.support,262.0,262.0,0,0,True,Equal to printed value
+matrix,Linear SVM,love->sadness,1.0,1.0,0,0,True,Equal to printed value
+matrix,Linear SVM,love->joy,4.0,4.0,0,0,True,Equal to printed value
+matrix,Linear SVM,love->love,255.0,255.0,0,0,True,Equal to printed value
+matrix,Linear SVM,love->anger,0.0,0.0,0,0,True,Equal to printed value
+matrix,Linear SVM,love->fear,1.0,1.0,0,0,True,Equal to printed value
+matrix,Linear SVM,love->surprise,1.0,1.0,0,0,True,Equal to printed value
+class,Linear SVM,anger.precision,0.9655,0.9636363636363636,0.0018636363636364,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+class,Linear SVM,anger.recall,0.9415,0.9397163120567376,0.0017836879432624,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+class,Linear SVM,anger.f1,0.9533,0.9515260323159784,0.0017739676840216,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+class,Linear SVM,anger.support,564.0,564.0,0,0,True,Equal to printed value
+matrix,Linear SVM,anger->sadness,11.0,12.0,1,0,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+matrix,Linear SVM,anger->joy,13.0,13.0,0,0,True,Equal to printed value
+matrix,Linear SVM,anger->love,0.0,0.0,0,0,True,Equal to printed value
+matrix,Linear SVM,anger->anger,531.0,530.0,1,0,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+matrix,Linear SVM,anger->fear,7.0,7.0,0,0,True,Equal to printed value
+matrix,Linear SVM,anger->surprise,2.0,2.0,0,0,True,Equal to printed value
+class,Linear SVM,fear.precision,0.9341,0.9341176470588235,0.0000176470588235,4,True,Within printed rounding
+class,Linear SVM,fear.recall,0.9319,0.931924882629108,0.000024882629108,4,True,Within printed rounding
+class,Linear SVM,fear.f1,0.933,0.9330199764982373,0.0000199764982373,4,True,Within printed rounding
+class,Linear SVM,fear.support,426.0,426.0,0,0,True,Equal to printed value
+matrix,Linear SVM,fear->sadness,10.0,10.0,0,0,True,Equal to printed value
+matrix,Linear SVM,fear->joy,10.0,10.0,0,0,True,Equal to printed value
+matrix,Linear SVM,fear->love,4.0,4.0,0,0,True,Equal to printed value
+matrix,Linear SVM,fear->anger,3.0,3.0,0,0,True,Equal to printed value
+matrix,Linear SVM,fear->fear,397.0,397.0,0,0,True,Equal to printed value
+matrix,Linear SVM,fear->surprise,2.0,2.0,0,0,True,Equal to printed value
+class,Linear SVM,surprise.precision,0.9439,0.9439252336448598,0.0000252336448598,4,True,Within printed rounding
+class,Linear SVM,surprise.recall,0.9528,0.9528301886792453,0.0000301886792453,4,True,Within printed rounding
+class,Linear SVM,surprise.f1,0.9484,0.9483568075117371,0.0000431924882629,4,True,Within printed rounding
+class,Linear SVM,surprise.support,106.0,106.0,0,0,True,Equal to printed value
+matrix,Linear SVM,surprise->sadness,1.0,1.0,0,0,True,Equal to printed value
+matrix,Linear SVM,surprise->joy,2.0,2.0,0,0,True,Equal to printed value
+matrix,Linear SVM,surprise->love,1.0,1.0,0,0,True,Equal to printed value
+matrix,Linear SVM,surprise->anger,0.0,0.0,0,0,True,Equal to printed value
+matrix,Linear SVM,surprise->fear,1.0,1.0,0,0,True,Equal to printed value
+matrix,Linear SVM,surprise->surprise,101.0,101.0,0,0,True,Equal to printed value
+model,Random Forest,cv_mean,0.912,0.9095606726197701,0.0024393273802299,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+model,Random Forest,cv_std,0.0048,0.006472090064999623,0.001672090064999623,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+model,Random Forest,accuracy_pct,92.07,92.125,0.055,2,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+model,Random Forest,macro_precision,0.8995,0.9009455478606577,0.0014455478606577,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+model,Random Forest,macro_recall,0.9404,0.9431737891893247,0.0027737891893247,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+model,Random Forest,macro_f1,0.918,0.9198904441606435,0.0018904441606435,4,False,"Unresolved. Historical row IDs, folds and fitted models unavailable."
+audit,,original_records,416809.0,416809.0,0,0,True,Equal to printed value
+audit,,invalid_labels,0.0,0.0,0,0,True,Equal to printed value
+audit,,empty_texts,0.0,0.0,0,0,True,Equal to printed value
+audit,,conflicting_groups,22295.0,22295.0,0,0,True,Equal to printed value
+audit,,conflicting_records,44650.0,44650.0,0,0,True,Equal to printed value
+audit,,duplicate_records,632.0,632.0,0,0,True,Equal to printed value
+audit,,retained_records,371527.0,371527.0,0,0,True,Equal to printed value
+distribution,,original.sadness,121187.0,121187.0,0,0,True,Equal to printed value
+distribution,,original.joy,141067.0,141067.0,0,0,True,Equal to printed value
+distribution,,original.love,34554.0,34554.0,0,0,True,Equal to printed value
+distribution,,original.anger,57317.0,57317.0,0,0,True,Equal to printed value
+distribution,,original.fear,47712.0,47712.0,0,0,True,Equal to printed value
+distribution,,original.surprise,14972.0,14972.0,0,0,True,Equal to printed value
+distribution,,retained.sadness,116044.0,116044.0,0,0,True,Equal to printed value
+distribution,,retained.joy,129364.0,129364.0,0,0,True,Equal to printed value
+distribution,,retained.love,24378.0,24378.0,0,0,True,Equal to printed value
+distribution,,retained.anger,52327.0,52327.0,0,0,True,Equal to printed value
+distribution,,retained.fear,39584.0,39584.0,0,0,True,Equal to printed value
+distribution,,retained.surprise,9830.0,9830.0,0,0,True,Equal to printed value
+distribution,,train.sadness,4998.0,4998.0,0,0,True,Equal to printed value
+distribution,,train.joy,5571.0,5571.0,0,0,True,Equal to printed value
+distribution,,train.love,1050.0,1050.0,0,0,True,Equal to printed value
+distribution,,train.anger,2253.0,2253.0,0,0,True,Equal to printed value
+distribution,,train.fear,1705.0,1705.0,0,0,True,Equal to printed value
+distribution,,train.surprise,423.0,423.0,0,0,True,Equal to printed value
+distribution,,test.sadness,1249.0,1249.0,0,0,True,Equal to printed value
+distribution,,test.joy,1393.0,1393.0,0,0,True,Equal to printed value
+distribution,,test.love,262.0,262.0,0,0,True,Equal to printed value
+distribution,,test.anger,564.0,564.0,0,0,True,Equal to printed value
+distribution,,test.fear,426.0,426.0,0,0,True,Equal to printed value
+distribution,,test.surprise,106.0,106.0,0,0,True,Equal to printed value

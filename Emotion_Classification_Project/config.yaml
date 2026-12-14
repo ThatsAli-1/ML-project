@@ -1,0 +1,44 @@
+experiment: milestone_reproduction
+source: https://www.kaggle.com/datasets/nelgiriyewithana/emotions
+dataset_version: 1
+dataset_sha256: 5f2254945d620f7013d8b516c1bde76791af54cc6c94984404c136886285b430
+expected_records: 416809
+seed: 42
+sample_size: 20000
+train_size: 16000
+folds: 5
+extension_seeds: [7, 83, 137]
+tfidf:
+  analyzer: word
+  ngram_range: [1, 2]
+  max_features: 20000
+  min_df: 2
+  sublinear_tf: true
+  smooth_idf: true
+  use_idf: true
+  norm: l2
+  stop_words: null
+baseline:
+  strategy: most_frequent
+logistic:
+  C: 1.0
+  l1_ratio: 0.0
+  solver: lbfgs
+  max_iter: 1000
+  class_weight: balanced
+svm:
+  C: 1.0
+  penalty: l2
+  loss: squared_hinge
+  multi_class: ovr
+  dual: auto
+  max_iter: 5000
+  class_weight: balanced
+forest:
+  n_estimators: 100
+  criterion: gini
+  max_features: sqrt
+  max_depth: null
+  min_samples_leaf: 1
+  class_weight: balanced
+  n_jobs: 2

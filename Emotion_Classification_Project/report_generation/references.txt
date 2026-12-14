@@ -1,0 +1,12 @@
+N. Elgiriyewithana, “Emotions,” Kaggle, ver. 1, 2024, doi 10.34740/KAGGLE/DSV/7563141. [Dataset]. https://www.kaggle.com/datasets/nelgiriyewithana/emotions
+A. A. Albahrani, M. Alsalem, and M. Aldhneen, “Emotion classification in Twitter text using machine learning,” CS-415 middle milestone, King Faisal University, pp. 4–8, unpublished course report.
+S. M. Mohammad and P. D. Turney, “Crowdsourcing a word–emotion association lexicon,” Comput. Intell., vol. 29, no. 3, pp. 436–465, 2013, doi 10.1111/j.1467-8640.2012.00460.x.
+E. Saravia, H.-C. T. Liu, Y.-H. Huang, J. Wu, and Y.-S. Chen, “CARER: Contextualized affect representations for emotion recognition,” in Proc. EMNLP, 2018, pp. 3687–3697, doi 10.18653/v1/D18-1404.
+DAIR.AI, “Dataset card for emotion,” Hugging Face. Accessed Dec. 14, 2026. [Online]. https://huggingface.co/datasets/dair-ai/emotion
+J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, “BERT: Pre-training of deep bidirectional transformers for language understanding,” in Proc. NAACL-HLT, vol. 1, 2019, pp. 4171–4186, doi 10.18653/v1/N19-1423.
+D. Demszky, D. Movshovitz-Attias, J. Ko, A. Cowen, G. Nemade, and S. Ravi, “GoEmotions: A dataset of fine-grained emotions,” in Proc. 58th Annu. Meeting Assoc. Comput. Linguist., 2020, pp. 4040–4054, doi 10.18653/v1/2020.acl-main.372.
+T. Joachims, “Text categorization with support vector machines: Learning with many relevant features,” in Machine Learning: ECML-98, Lecture Notes in Computer Science, vol. 1398. Springer, 1998, pp. 137–142, doi 10.1007/BFb0026683.
+F. Pedregosa et al., “Scikit-learn: Machine learning in Python,” J. Mach. Learn. Res., vol. 12, no. 85, pp. 2825–2830, 2011. [Online]. https://jmlr.org/papers/v12/pedregosa11a.html
+Scikit-learn developers, “Cross-validation: Evaluating estimator performance,” scikit-learn 1.9.1 documentation, sec. 3.1. Accessed Dec. 14, 2026. [Online]. https://scikit-learn.org/1.9/modules/cross_validation.html
+Scikit-learn developers, “TfidfVectorizer,” scikit-learn 1.9.1 documentation. Accessed Dec. 14, 2026. [Online]. https://scikit-learn.org/1.9/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html
+Scikit-learn developers, “LinearSVC,” scikit-learn 1.9.1 documentation. Accessed Dec. 14, 2026. [Online]. https://scikit-learn.org/1.9/modules/generated/sklearn.svm.LinearSVC.html

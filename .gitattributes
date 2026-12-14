@@ -1,0 +1,8 @@
+# Preserve the byte-level checksums of all archived files on every platform.
+Emotion_Classification_Project/** -text
+Final_Submission/** -text
+*.pdf binary
+*.docx binary
+*.zip binary
+*.png binary
+*.joblib binary

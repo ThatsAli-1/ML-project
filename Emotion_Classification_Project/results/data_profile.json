@@ -1,0 +1,21 @@
+{
+  "dtypes": {
+    "Unnamed: 0": "int64",
+    "text": "object",
+    "label": "int64"
+  },
+  "missing": {
+    "Unnamed: 0": 0,
+    "text": 0,
+    "label": 0
+  },
+  "ignored_columns": [
+    "Unnamed: 0"
+  ],
+  "unique_raw_texts": 393822,
+  "repeated_raw_texts_beyond_first": 22987,
+  "repeated_text_label_pairs_beyond_first": 686,
+  "raw_conflicting_groups": 22295,
+  "outside_lowercase_ascii_and_space": 0,
+  "exported_index_matches_position": true
+}

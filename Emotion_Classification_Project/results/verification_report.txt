@@ -1,0 +1,22 @@
+PASS | Research paper results verified
+Dataset SHA-256  5f2254945d620f7013d8b516c1bde76791af54cc6c94984404c136886285b430
+Split SHA-256    36f44516ee2fb7546da2837ed0eed5f572fb81adee86f1e873518c31006f7edc
+16,000 training and 4,000 test rows. No shared normalized text.
+Training vocabulary cutoff and tied-term counts verified.
+Majority baseline | 1393/4000 correct | macro-F1 0.0861 | CV 0.0861 ± 0.0000
+Logistic Regression | 3722/4000 correct | macro-F1 0.9240 | CV 0.9163 ± 0.0054
+Linear SVM | 3821/4000 correct | macro-F1 0.9498 | CV 0.9428 ± 0.0041
+Random Forest | 3685/4000 correct | macro-F1 0.9199 | CV 0.9096 ± 0.0065
+Selected by training CV macro-F1: Linear SVM.
+Error excerpts and decision score contributions verified against the fitted SVM.
+12 extension rows checked against their own held-out predictions.
+Historical comparison (separate from paper verification) at published precision
+  model   6/24 match
+  class   18/24 match
+  matrix   32/36 match
+  audit   7/7 match
+  distribution   24/24 match
+See milestone_comparison.csv for each old value, new value and absolute difference.
+All deterministic result files and full-precision paper metrics match.
+All archived binary and timing checksums match.
+Word tables I–X checked (264 entries). All 7 figure images match.

@@ -1,0 +1,8 @@
+{
+  "eligible": 32498,
+  "cap": 20000,
+  "threshold": 2,
+  "above_threshold": 19440,
+  "tied": 13058,
+  "kept_from_tie": 560
+}
