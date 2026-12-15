@@ -4,6 +4,10 @@
 
 Final submission supervised by Prof. Alaa Sagheer
 
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ThatsAli-1/ML-project/blob/main/Emotion_Classification_Project/notebooks/Emotion_Classification.ipynb) **[Open the completed notebook](https://colab.research.google.com/github/ThatsAli-1/ML-project/blob/main/Emotion_Classification_Project/notebooks/Emotion_Classification.ipynb)**
+
+All 16 code cells have saved outputs. To rerun them, choose **Runtime → Run all** in Colab. No file upload, API key or GPU is needed. Section 8 lets you try a sentence.
+
 | Student | ID | Responsibility |
 |---|---|---|
 | Ali Ahmed Albahrani | 223010869 | Data and preprocessing |
@@ -73,7 +77,7 @@ python predict.py --text "I finally passed my exam after studying all night!" --
 python predict.py --interactive --explain
 ```
 
-Expect `PASS | Offline archive check` and 55 passing tests. The offline check verifies the archived file hashes and recounts the scores from saved labels and predictions. It does not reconstruct the source split. Type one sentence per line in interactive mode and use `:quit` to exit.
+Expect `PASS | Offline archive check` and 57 passing tests. The offline check verifies the archived file hashes and recounts the scores from saved labels and predictions. It does not reconstruct the source split. Type one sentence per line in interactive mode and use `:quit` to exit.
 
 **Try a difficult case.** The saved SVM labels “I love you” as sadness. The matched features are `love`, `you` and `love you`. The vectorizer discards single letters, and the classifier learns word associations from this corpus. The matched terms show which features were present. They do not give confidence or the direction of each contribution. If no features match, the program warns that the label has no word evidence.
 
@@ -117,7 +121,13 @@ We applied [Aurélien Géron’s machine learning project checklist](https://git
 | Inspect errors | [evaluation.py](src/evaluation.py), [reporting.py](src/reporting.py), [visualization.py](src/visualization.py) | Record class scores, confusion matrices and row-level errors. The wording breakdown reuses the same test predictions. |
 | Reuse and verify | [predict.py](predict.py), [verify_results.py](verify_results.py) | Load the recorded winner for raw input. Verify saved decisions against source rows and the reference report. |
 
-The [executed notebook](notebooks/Emotion_Classification.ipynb) reads the same configuration and modules. To run it, choose this Python environment as the kernel in a Jupyter client and place the original CSV as described above. Run the cells in order. By default it replays one recorded validation fold and audits the saved results. Setting `FULL_RERUN = True` calls the same training command in your working copy.
+### How the notebook runs
+
+The [executed notebook](notebooks/Emotion_Classification.ipynb) opens with saved tables, charts, predictions and verification results. It reads [replay.npz](notebooks/replay.npz) locally or downloads a checksum-verified copy from a fixed commit. That file contains numerical records and model features, with no pickled estimators or raw CSV. The notebook recomputes all 20 validation scores from out-of-fold predictions and all four test confusion matrices from the held-out predictions.
+
+When the original CSV is available locally or through Kaggle, the notebook validates its checksum, applies the project cleaner, refits the SVM on the first fold and replays all 4,000 test predictions. The refit uses the exact vocabulary selected on the 12,800 fitting rows to preserve tie choices across machines. It fits IDF anew. Any differing prediction is counted separately. If Kaggle is unavailable, the notebook labels the skipped source checks and still runs the score calculations and sentence examples.
+
+The notebook leaves the original files unchanged. Section 3 above gives the separate commands for retraining all four candidates from the CSV. For an audit of the notebook inputs, see [export_replay.py](report_generation/export_replay.py).
 
 ## 5. Find the evidence
 

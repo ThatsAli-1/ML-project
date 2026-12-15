@@ -18,7 +18,7 @@ The page numbers refer to the submitted PDF. The Word document uses the same 11 
 | 7. Project Outcomes | 13 | Four listed outcomes, concluding interpretation and future work |
 | 8. Reference | 14 | Thirteen numbered sources cited in the text, including the dataset and earlier team report |
 | 9. Team Roles | 14 | Group Member and Role table with the responsibilities of all three members |
-| 10. Appendix | 15 | Location of the complete source ZIP, file guide, four labeled excerpts with source row IDs, and verification and reproduction commands |
+| 10. Appendix | 15 | Direct link to the executed notebook in Colab, location of the complete source ZIP, file guide, four labeled excerpts with source row IDs, and verification and reproduction commands |
 | 11. Proof of Adherence to Ethics and Integrity | 15 | Attribution of prior work and quotations, limits on redistribution and personal inference, disclosure of ChatGPT and Codex use, and independent checks of the computed scores |
 
 The [paper checker](../report_generation/check_paper.py) verifies the heading order, roster, outcomes list, citations, role assignments, appendix paths and samples, and presence of the integrity disclosures. The full [results verifier](../verify_results.py) checks the excerpts against the original CSV and recomputes the decision gaps. The checks establish traceability of this submission. They do not issue an originality certificate or determine institutional approval of AI use.
@@ -31,11 +31,15 @@ The [paper checker](../report_generation/check_paper.py) verifies the heading or
 | Training | Four pipelines shared five stratified training folds. Linear SVM led on mean validation macro-F1 (0.9428). Each pipeline was refitted on all training rows and scored on the shared holdout. |
 | Reproducibility | The reorganized implementation reproduced all 10 deterministic result files byte for byte, including all row assignments, fold scores and test predictions. |
 | Verification | The full verifier reconstructed the split, checked vocabulary counts, replayed all four fitted models and compared each prediction with the saved row. The strict check also matched 41 archived file digests. |
-| Automated tests | 55 passed. Coverage includes input validation, text cleaning, fold isolation, scoring, raw-text prediction, repeatability and rejection of altered Word table cells and missing template content. |
-| Notebook | All 13 code cells ran in sequence. The notebook replays a recorded validation fold, examines training data and test errors, and runs the full verifier. |
+| Automated tests | 57 passed. Coverage includes input validation, text cleaning, fold isolation, scoring, raw-text prediction, repeatability and rejection of altered Word table cells and missing template content. |
+| Notebook | All 16 cells executed in order from an empty working directory with no preloaded project files. All 20 validation scores matched. The refitted SVM matched 3,200 first-fold decisions and the saved model matched 4,000 test decisions. A separate offline check with the portable file completed the score tables and sentence demo without the CSV. |
 | Prediction interface | Single-message, example and interactive modes use the same selected pipeline. The interface can display matched features and warns when none are present. |
 | Report | All 15 rendered pages were reviewed. The title, 233 table entries across nine numbered tables and seven figures matched the reference. Every table cell appeared on the expected PDF page, and all 13 references were cited. |
 | Graphics | The package contains 17 figures in both PNG and PDF formats, including confusion matrices for each classifier. |
+
+## Notebook execution
+
+The saved outputs were produced in a fresh Linux Jupyter kernel. The same cells also ran with scikit-learn 1.8.0, NumPy 2.3.5 and pandas 2.2.3. The release uses the original scikit-learn 1.9.1 environment. For the notebook, the exporter checked every regenerated fold score against the original record before saving the out-of-fold predictions. The full strict verifier ran separately against the raw CSV and submitted Word document. Notebook execution does not overwrite the verification log or train a new comparison.
 
 ## What the accuracy means
 
@@ -48,6 +52,6 @@ The earlier course milestone reported 3,823 correct classifications (95.58%) and
 Re-exporting a document can change its bytes. The following SHA-256 digests identify the separately supplied copies.
 
 ```text
-2d0383eb153882fe9b56feb53c5e0e26135bd8e505ef3aab18f92bc951ab249d  Final_Research_Paper.pdf
-0d51b48e5bfeef2cf035f51be23cb296343ab33081acb521969d6abf499f52c1  Final_Research_Paper.docx
+26b830aa47af12d5daf60aed29d603e093dc2a5b7c119b92ded7eb008c920310  Final_Research_Paper.pdf
+968458ece32787bf5bd7e258da36ab8b03dfd926531da5cb640e5fbc999dcfad  Final_Research_Paper.docx
 ```

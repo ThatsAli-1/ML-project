@@ -85,6 +85,12 @@ def check_template(document, frozen):
         if row[0] != name or not row[1].startswith(role + ". "):
             raise ValueError(f"Incorrect team role for {name}.")
 
+    url = (
+        "https://colab.research.google.com/github/ThatsAli-1/ML-project/blob/main/"
+        "Emotion_Classification_Project/notebooks/Emotion_Classification.ipynb"
+    )
+    if url not in [link.url for p in content[10] for link in p.hyperlinks]:
+        raise ValueError("Missing direct Colab link in the appendix.")
     tag = "-".join(name.replace(" ", "_") for name, _, _ in ROSTER)
     if f"Source_Code_{tag}.zip" not in text[10]:
         raise ValueError("Missing source archive location.")

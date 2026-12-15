@@ -6,6 +6,9 @@ from decimal import ROUND_HALF_UP, Decimal
 from hashlib import sha256
 from pathlib import Path
 
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 from layout import (
     BLACK,
     SANS,
@@ -746,9 +749,22 @@ def roles():
 def appendix():
     page("10. Appendix")
     heading("A. All source code and supporting materials")
-    para(
-        "In 02_Source_Code, extract the archive below. Open the folder containing requirements.txt and follow the README for Python 3.12 setup."
+    p = doc.add_paragraph()
+    url = (
+        "https://colab.research.google.com/github/ThatsAli-1/ML-project/blob/main/"
+        "Emotion_Classification_Project/notebooks/Emotion_Classification.ipynb"
     )
+    link = OxmlElement("w:hyperlink")
+    link.set(qn("r:id"), p.part.relate_to(url, RT.HYPERLINK, is_external=True))
+    run = p.add_run("Open the completed notebook in Google Colab")
+    font(run, SERIF, 11.5, True, TEAL)
+    run.underline = True
+    link.append(run._r)
+    p._p.append(link)
+    p.add_run(
+        ". All outputs are saved. To rerun, choose Runtime → Run all. For the full code, extract this ZIP in 02_Source_Code."
+    )
+
     center(SOURCE_ZIP, 9.5, "Liberation Mono", after=6)
     table(
         doc,

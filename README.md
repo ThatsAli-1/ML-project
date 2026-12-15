@@ -2,6 +2,10 @@
 
 King Faisal University · Computer Science · CS-415 · Final submission
 
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ThatsAli-1/ML-project/blob/main/Emotion_Classification_Project/notebooks/Emotion_Classification.ipynb) **[Open the completed notebook](https://colab.research.google.com/github/ThatsAli-1/ML-project/blob/main/Emotion_Classification_Project/notebooks/Emotion_Classification.ipynb)**
+
+All 16 code cells have saved outputs. To rerun them, choose **Runtime → Run all** in Colab. No file upload, API key or GPU is needed. Section 8 lets you try a sentence.
+
 **[Download the complete submission](https://github.com/ThatsAli-1/ML-project/raw/refs/heads/main/CS415_Emotion_Classification_Ali_Ahmed_Albahrani-Muhanad_Alsalem-Moaml_Aldhneen.zip)**
 
 [Read the paper](Final_Submission/01_Research_Paper/Final_Research_Paper.pdf) · [Edit in Word](Final_Submission/01_Research_Paper/Final_Research_Paper.docx) · [Download the code and trained models](https://github.com/ThatsAli-1/ML-project/raw/refs/heads/main/Final_Submission/02_Source_Code/Source_Code_Ali_Ahmed_Albahrani-Muhanad_Alsalem-Moaml_Aldhneen.zip) · [Testing guide](Emotion_Classification_Project/README.md)
@@ -21,7 +25,7 @@ Which classifier best distinguishes sadness, joy, love, anger, fear and surprise
 
 **How far does 95.53% carry?** The score describes this cleaned Kaggle test set. A form of “feel” appears in 3,952 of the 4,000 messages. Only 48 lack one, and the selected classifier got 21 of those right. Page 13 of the paper examines these same predictions and explains why short messages can be difficult.
 
-## Run the saved model on Windows
+## Optional local setup for Windows
 
 On Windows, extract both ZIPs to short paths to avoid the Windows path length limit. For example, extract the outer ZIP to `C:\ML` and the inner ZIP directly into `02_Source_Code`.
 
@@ -58,6 +62,6 @@ The [implementation guide](Emotion_Classification_Project/README.md#4-system-des
 Run `sha256sum CS415_Emotion_Classification_Ali_Ahmed_Albahrani-Muhanad_Alsalem-Moaml_Aldhneen.zip` in Git Bash from the download folder and compare the digest below. The second digest identifies the inner source ZIP.
 
 ```text
-0bf52d77e57e5e31e17c9ff208e03f62664fe1920c724705acec4f42fbebd436  CS415_Emotion_Classification_Ali_Ahmed_Albahrani-Muhanad_Alsalem-Moaml_Aldhneen.zip
-47e71555aa0526f3c2c25cf1f82b4130165546d2136b78c64e9ab73681f48fd0  Source_Code_Ali_Ahmed_Albahrani-Muhanad_Alsalem-Moaml_Aldhneen.zip
+d90c5842c07d03622ffee13c4a3dcc12091c4eafe536969647ed17d300c16de7  CS415_Emotion_Classification_Ali_Ahmed_Albahrani-Muhanad_Alsalem-Moaml_Aldhneen.zip
+5cddbadef0b05c14473353beb29fcfe887559f7d0e77a7adaeda7616692a4dc0  Source_Code_Ali_Ahmed_Albahrani-Muhanad_Alsalem-Moaml_Aldhneen.zip
 ```
