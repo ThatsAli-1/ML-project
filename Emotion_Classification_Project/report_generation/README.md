@@ -18,7 +18,7 @@ For the full check with the [Kaggle v1 CSV](../data/README.md), run
 python verify_results.py --strict-reference --paper paper/Final_Research_Paper.docx
 ```
 
-For PDF export, use A4 paper and install Liberation Serif and Liberation Sans. The submitted copy used LibreOffice. If its command is on the system path, run
+For PDF export, use A4 paper and install Liberation Serif, Liberation Sans and Liberation Mono. The submitted copy used LibreOffice. If its command is on the system path, run
 
 ```bash
 soffice --headless --convert-to pdf --outdir paper paper/Final_Research_Paper.docx
@@ -32,4 +32,4 @@ Fonts and office software can affect pagination. The submitted PDF preserves the
 - [milestone.json](milestone.json) transcribes the published course milestone on pages 6–8. Table VII and Figure 7 compare those printed values with the current results. No historical model is fitted.
 - [vocabulary.py](vocabulary.py) checks which terms competed at the vocabulary cutoff. [error_review.py](error_review.py) checks four selected SVM errors, using the source text and class coefficients to reconstruct score gaps.
 - Table IX groups the same 4,000 predictions by wording. The full verifier recomputes these counts from the CSV. This grouping has no role in fitting or model selection.
-- [build_paper.py](build_paper.py) creates the Word document with [layout.py](layout.py), [references.txt](references.txt) and the university seal from the supplied milestone. [check_paper.py](check_paper.py) reads the resulting document independently and checks its title, 233 entries across Tables I–IX and seven images against the reference record. Prose and page layout were reviewed separately.
+- [build_paper.py](build_paper.py) creates the Word document with [layout.py](layout.py), [references.txt](references.txt) and the university seal from the supplied course template. [check_paper.py](check_paper.py) reads the resulting document independently and checks its title, 233 entries across Tables I–IX and seven images against the reference record. The checker also verifies the [course template structure](../results/qa_summary.md#course-template-checklist), roster, outcome list, citations, team roles, source paths, dataset samples and disclosure text. Prose and page layout were reviewed separately.

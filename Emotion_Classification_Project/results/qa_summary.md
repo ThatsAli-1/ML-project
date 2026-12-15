@@ -2,6 +2,27 @@
 
 The archived run used Python 3.12.14 on Linux x86-64. The pinned environment passed `python -m pip check`. Windows and macOS instructions are provided in the [testing guide](../README.md). Execution was verified on Linux.
 
+## Course template checklist
+
+The page numbers refer to the submitted PDF. The Word document uses the same 11 numbered headings. The unnumbered abstract precedes Section 1.
+
+| Template item | PDF page | Evidence in the submission |
+|---|---:|---|
+| Cover | 1 | University seal, department, course, title, submission statement, all three names and student IDs, and supervisor |
+| 1. Introduction/Background | 2 | Why distinguishing emotions matters, how short messages complicate the task and what the study adds |
+| 2. Literature Review | 3 | Methods, strengths and limitations of prior work, differences in label sets and the need for a comparison on identical records |
+| 3. Problem Statement and Objectives | 3 | Six-label prediction task, class imbalance, model selection, comparison with the milestone and error analysis |
+| 4. Methodology and Proposed Solution | 4 | Workflow, conflict handling, TF-IDF equation, fold isolation, Géron’s checklist and the saved prediction pipeline |
+| 5. Experiments and Dataset | 5–6 | Kaggle v1 provenance, data audit, class counts, split, classifiers, fixed parameters and software environment for a single experiment |
+| 6. Final Results and Analysis | 7–13 | Validation, baseline and test scores, confusion matrices, performance by class, historical comparison, error explanations and limitations |
+| 7. Project Outcomes | 13 | Four listed outcomes, concluding interpretation and future work |
+| 8. Reference | 14 | Thirteen numbered sources cited in the text, including the dataset and earlier team report |
+| 9. Team Roles | 14 | Group Member and Role table with the responsibilities of all three members |
+| 10. Appendix | 15 | Location of the complete source ZIP, file guide, four labeled excerpts with source row IDs, and verification and reproduction commands |
+| 11. Proof of Adherence to Ethics and Integrity | 15 | Attribution of prior work and quotations, limits on redistribution and personal inference, disclosure of ChatGPT and Codex use, and independent checks of the computed scores |
+
+The [paper checker](../report_generation/check_paper.py) verifies the heading order, roster, outcomes list, citations, role assignments, appendix paths and samples, and presence of the integrity disclosures. The full [results verifier](../verify_results.py) checks the excerpts against the original CSV and recomputes the decision gaps. The checks establish traceability of this submission. They do not issue an originality certificate or determine institutional approval of AI use.
+
 ## Findings
 
 | Check | Outcome |
@@ -10,7 +31,7 @@ The archived run used Python 3.12.14 on Linux x86-64. The pinned environment pas
 | Training | Four pipelines shared five stratified training folds. Linear SVM led on mean validation macro-F1 (0.9428). Each pipeline was refitted on all training rows and scored on the shared holdout. |
 | Reproducibility | The reorganized implementation reproduced all 10 deterministic result files byte for byte, including all row assignments, fold scores and test predictions. |
 | Verification | The full verifier reconstructed the split, checked vocabulary counts, replayed all four fitted models and compared each prediction with the saved row. The strict check also matched 41 archived file digests. |
-| Automated tests | 47 passed. Coverage includes input validation, text cleaning, fold isolation, scoring, raw-text prediction, repeatability and rejection of deliberately changed Word table cells. |
+| Automated tests | 55 passed. Coverage includes input validation, text cleaning, fold isolation, scoring, raw-text prediction, repeatability and rejection of altered Word table cells and missing template content. |
 | Notebook | All 13 code cells ran in sequence. The notebook replays a recorded validation fold, examines training data and test errors, and runs the full verifier. |
 | Prediction interface | Single-message, example and interactive modes use the same selected pipeline. The interface can display matched features and warns when none are present. |
 | Report | All 15 rendered pages were reviewed. The title, 233 table entries across nine numbered tables and seven figures matched the reference. Every table cell appeared on the expected PDF page, and all 13 references were cited. |
@@ -27,6 +48,6 @@ The earlier course milestone reported 3,823 correct classifications (95.58%) and
 Re-exporting a document can change its bytes. The following SHA-256 digests identify the separately supplied copies.
 
 ```text
-7b2cf381418ae3d3697aea68a6d667b007f6fffbba667fdfcd3474cf93efc285  Final_Research_Paper.pdf
-fad1ed45bd30cb47f8e86bdbf803f92d0ea1d42d21ecda7a094a5af47ef9f93b  Final_Research_Paper.docx
+9b5462155208c4c8e42400556f5800b89f7caaf7db52985b7f4b7f0a3238b9ca  Final_Research_Paper.pdf
+455b96643f0bf5802c2e133254db68cd84dc347f67ab5d4f91185f914a3cc02a  Final_Research_Paper.docx
 ```

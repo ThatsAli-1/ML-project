@@ -21,6 +21,8 @@ One experiment compares four fixed classifiers on the same 20,000 English messag
 
 The selected SVM matched 3,821 of 4,000 test labels. Accuracy measures agreement with this cleaned Kaggle sample. Real conversations may use different words, context or more than one emotion.
 
+The [course template checklist](results/qa_summary.md#course-template-checklist) maps the cover and 11 sections to the corresponding PDF pages. Section 10 points to this source package, and Section 11 records data use, citations and AI assistance.
+
 ## 1. Set up Python
 
 If you downloaded `Final_Submission.zip`, extract it, open `Final_Submission/02_Source_Code` and extract `Emotion_Classification_Project.zip` there. If you cloned the repository, run `cd Emotion_Classification_Project` from the repository root. Start all commands in the directory that contains **both** `predict.py` and `requirements.txt`.
@@ -69,7 +71,7 @@ python predict.py --text "I finally passed my exam after studying all night!" --
 python predict.py --interactive --explain
 ```
 
-Expect `PASS | Offline archive check` and 47 passing tests. The offline check verifies the archived file hashes and recounts the scores from saved labels and predictions. It does not reconstruct the source split. Type one sentence per line in interactive mode and use `:quit` to exit.
+Expect `PASS | Offline archive check` and 55 passing tests. The offline check verifies the archived file hashes and recounts the scores from saved labels and predictions. It does not reconstruct the source split. Type one sentence per line in interactive mode and use `:quit` to exit.
 
 **Try a difficult case.** The saved SVM labels “I love you” as sadness. The matched features are `love`, `you` and `love you`. The vectorizer discards single letters, and the classifier learns word associations from this corpus. The matched terms show which features were present. They do not give confidence or the direction of each contribution. If no features match, the program warns that the label has no word evidence.
 
@@ -130,4 +132,4 @@ The [executed notebook](notebooks/Emotion_Classification.ipynb) reads the same c
 | An import or model load fails | Check `python --version` and `python -m pip --version`. Recreate the Python 3.12 environment and install the pins. |
 | The dataset hash differs | Extract an untouched v1 CSV again. Spreadsheet editors can change line endings or row order. |
 | The strict check fails after training | Use `python verify_results.py` for a refit. Use an untouched copy to check the original file hashes. |
-| A sentence looks misclassified | Try `--explain` and compare the input with the limitations on pages 12–14. This is a forced choice among six labels. |
+| A sentence looks misclassified | Try `--explain` and compare the input with the limitations on pages 12–13. This is a forced choice among six labels. |

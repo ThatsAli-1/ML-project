@@ -14,7 +14,7 @@ SERIF = "Liberation Serif"
 TEAL = "07685F"
 SLATE = "344F60"
 NAVY = "18364C"
-WIDTH = 6.47
+WIDTH = (11906 - 1800 - 1295) / 1440
 BLACK = "000000"
 
 
@@ -53,19 +53,25 @@ def initialize(title, authors):
     doc.core_properties.comments = ""
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Inches(8.27), Inches(11.69)
-    sec.left_margin = sec.right_margin = Inches(0.9)
-    sec.top_margin, sec.bottom_margin = Inches(0.87), Inches(0.82)
-    sec.header_distance, sec.footer_distance = Inches(0.39), Inches(0.4)
+    sec.left_margin, sec.right_margin = Inches(1.25), Inches(1295 / 1440)
+    sec.top_margin, sec.bottom_margin = Inches(1), Inches(1)
+    sec.header_distance, sec.footer_distance = Inches(708 / 1440), Inches(708 / 1440)
     sec.different_first_page_header_footer = True
+    borders = element("pgBorders", offsetFrom="page")
+    for edge in ("top", "left", "bottom", "right"):
+        borders.append(
+            element(edge, val="thinThickSmallGap", sz=24, space=24, color="auto")
+        )
+    sec._sectPr.insert_element_before(borders, "w:cols", "w:titlePg")
     for name, face, size, bold, color, before, after, line in [
-        ("Normal", SERIF, 11.5, False, "151E24", 0, 7, 1.15),
+        ("Normal", SERIF, 11.5, False, BLACK, 0, 6, 1.11),
         ("Title", SERIF, 26, True, BLACK, 0, 14, 1.06),
-        ("Heading 1", SANS, 18, True, BLACK, 10, 10, 1.06),
-        ("Heading 2", SANS, 13, True, BLACK, 9, 5, 1.06),
+        ("Heading 1", SERIF, 16, True, BLACK, 10, 10, 1.06),
+        ("Heading 2", SERIF, 13.5, True, BLACK, 9, 5, 1.06),
         ("Caption", SANS, 9.5, False, SLATE, 6, 7, 1.12),
         ("Data", SANS, 9.5, False, NAVY, 0, 0, 1.08),
-        ("Reference", SERIF, 10.5, False, "151E24", 0, 5, 1.08),
-        ("Running", SANS, 8.5, True, BLACK, 0, 0, 1.0),
+        ("Reference", SERIF, 10, False, BLACK, 0, 4, 1.0),
+        ("Running", SERIF, 11, False, BLACK, 0, 0, 1.0),
         ("Equation", SERIF, 12, False, NAVY, 1, 7, 1.08),
     ]:
         style = (
@@ -80,17 +86,38 @@ def initialize(title, authors):
         pr = style._element.get_or_add_pPr()
         for border in pr.findall(qn("w:pBdr")):
             pr.remove(border)
-    for p, left, right in [
-        (sec.header.paragraphs[0], "KING FAISAL UNIVERSITY", "COMPUTER SCIENCE   /   CS-415"),
-        (sec.footer.paragraphs[0], "Emotion classification in social media text", ""),
+    for p, left, right, edge in [
+        (
+            sec.header.paragraphs[0],
+            "Machine Learning (CS 415)",
+            "Course Project",
+            "bottom",
+        ),
+        (sec.footer.paragraphs[0], "College of Computer Science and IT", "", "top"),
     ]:
         p.style = "Running"
+        rule(p, edge)
         p.paragraph_format.tab_stops.add_tab_stop(Inches(WIDTH), WD_TAB_ALIGNMENT.RIGHT)
         p.add_run(left + "\t" + right)
         if not right:
-            p.add_run("Final course project      /      ")
             p._p.append(element("fldSimple", instr="PAGE"))
     return doc
+
+
+def rule(paragraph, edge, heavy=False):
+    border = element("pBdr")
+    border.append(
+        element(
+            edge,
+            val="double" if heavy else "single",
+            sz=12 if heavy else 5,
+            space=4,
+            color=BLACK,
+        )
+    )
+    paragraph._p.get_or_add_pPr().insert_element_before(
+        border, "w:spacing", "w:ind", "w:jc", "w:tabs"
+    )
 
 
 def table(doc, headers, rows, sizes, left=(0,), pts=9.5, accent=None, padding=75):
@@ -104,7 +131,9 @@ def table(doc, headers, rows, sizes, left=(0,), pts=9.5, accent=None, padding=75
     properties.append(borders)
     margins = element("tblCellMar")
     for key in ("top", "left", "bottom", "right"):
-        margins.append(element(key, w=padding if key in ("top", "bottom") else 86, type="dxa"))
+        margins.append(
+            element(key, w=padding if key in ("top", "bottom") else 86, type="dxa")
+        )
     properties.append(margins)
     widths = [Inches(WIDTH * x / sum(sizes)) for x in sizes]
     for j, w in enumerate(widths):
@@ -119,7 +148,9 @@ def table(doc, headers, rows, sizes, left=(0,), pts=9.5, accent=None, padding=75
             cell.width = widths[j]
             cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
             fill = (
-                NAVY if i == 0 else ("E0F2EE" if active else ("F0F5F7" if i % 2 == 0 else "FFFFFF"))
+                NAVY
+                if i == 0
+                else ("E0F2EE" if active else ("F0F5F7" if i % 2 == 0 else "FFFFFF"))
             )
             cell._tc.get_or_add_tcPr().append(element("shd", fill=fill))
             p = cell.paragraphs[0]

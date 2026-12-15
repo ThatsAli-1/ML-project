@@ -19,3 +19,4 @@ See milestone_comparison.csv for each old value, new value and absolute differen
 All deterministic result files and full-precision paper metrics match.
 All archived binary and timing checksums match.
 Word title and tables I–IX checked (233 entries). All 7 figure images match.
+Checked all 11 template headings, roster, outcomes, citations, roles, appendix paths, four dataset excerpts and integrity disclosures.

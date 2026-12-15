@@ -6,6 +6,8 @@ King Faisal University · Computer Science · CS-415 · Final submission
 
 [Read the paper](Final_Submission/01_Research_Paper/Final_Research_Paper.pdf) · [Edit in Word](Final_Submission/01_Research_Paper/Final_Research_Paper.docx) · [Download the code and trained models](https://github.com/ThatsAli-1/ML-project/raw/refs/heads/main/Final_Submission/02_Source_Code/Emotion_Classification_Project.zip) · [Testing guide](Emotion_Classification_Project/README.md)
 
+[Check all 11 course requirements by page](Emotion_Classification_Project/results/qa_summary.md#course-template-checklist). The 15-page paper includes the outcomes list on page 13, references and team roles on page 14, and the appendix and ethics disclosure on page 15. The source ZIP contains the same code as the project folder.
+
 ## One experiment with four classifiers
 
 Which classifier best distinguishes sadness, joy, love, anger, fear and surprise in English social media posts? We used one stratified sample of 20,000 messages from Kaggle Emotions. The four candidates shared the same five training folds and the same 4,000 held-out messages. **Linear SVM** won on the 16,000 training examples by mean validation macro-F1, before we scored the test set.
@@ -54,6 +56,6 @@ The [implementation guide](Emotion_Classification_Project/README.md#4-system-des
 Run `sha256sum Final_Submission.zip` in Git Bash from the download folder and compare the digest below. The second digest identifies the inner source ZIP.
 
 ```text
-b6b8fa049158597d9655d3a27ad8c685e8f14564583521a76cdccd7834e03038  Final_Submission.zip
-43efb54bca499fe027c9e241db30f12eb9d73ff82db1489d5bad26478ab044d9  Emotion_Classification_Project.zip
+8f7a1828d3cadb591e37b313e5f044914277756bbd5cd271d435bedddb011308  Final_Submission.zip
+ba17a89509d309adf11ea2336fec51e3791e339186a1467e8ce9bda1b2f5b5d5  Emotion_Classification_Project.zip
 ```
