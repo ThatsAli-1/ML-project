@@ -1,15 +1,17 @@
 """Export exact machine-readable results and compare to a separate historical record."""
 
-from decimal import Decimal, ROUND_HALF_UP
-from importlib.metadata import version
 import json
 import os
-from pathlib import Path
 import platform
+from decimal import ROUND_HALF_UP, Decimal
+from importlib.metadata import version
+from pathlib import Path
 
+import joblib
 import pandas as pd
 
 from .data_loader import LABELS, sha256
+from .models import MODEL_FILES
 
 
 def percent(x):
@@ -106,6 +108,12 @@ def compare(metrics, historical):
                 0,
             )
     return rows
+
+
+def save_models(root, pipelines):
+    """Persist fitted preprocessing and classifier parameters as one object per candidate."""
+    for name, pipeline in pipelines.items():
+        joblib.dump(pipeline, root / "saved_models" / MODEL_FILES[name], compress=3)
 
 
 def save_tables(root, metrics, predictions, timings, membership, profile):
@@ -243,8 +251,8 @@ def finish_run(root, config, fingerprint, metrics, comparison, started):
         "fold assignments and implementation were unavailable. Matching class totals "
         "cannot establish that the same records were sampled.",
         "",
-        "The extension samples exclude all primary records. See extensions.csv for "
-        "separate comparisons and run_metadata.json for settings and versions.",
+        "See run_metadata.json for the fixed settings and software versions. "
+        "The selected pipeline accepts raw English messages via predict.py.",
         "",
         "Run `python verify_results.py` against the frozen submission to check this run.",
     ]

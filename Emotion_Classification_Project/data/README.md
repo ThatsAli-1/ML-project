@@ -31,10 +31,6 @@ The reference ZIP was 16,440,679 bytes. The extracted CSV has **44,916,111 bytes
 5f2254945d620f7013d8b516c1bde76791af54cc6c94984404c136886285b430
 ```
 
-Both the main experiment and verification check the extracted file. The exported index is excluded from the model. `source_id` records the zero-based position of the data row, excluding the header. Only `text` supplies features. The `label` codes are 0 sadness, 1 joy, 2 love, 3 anger, 4 fear and 5 surprise.
+The training and verification commands check the extracted file. The exported index is excluded from the model. `source_id` records the zero-based position of the data row, excluding the header. Only `text` supplies features. The `label` codes are 0 sadness, 1 joy, 2 love, 3 anger, 4 fear and 5 surprise.
 
 Return to the [execution instructions](../README.md#3-verify-and-reproduce-the-paper).
-
-## Reddit data in Experiment 2
-
-The second study uses the official [GoEmotions partitions](https://github.com/google-research/google-research/tree/7951440944924ac61b6e2f9a2a3c715834005c40/goemotions/data) in addition to Kaggle v1. Running `python -m everyday.replay` in the project folder downloads the pinned label list and three TSV files into `everyday/.cache/godata/`. It checks each SHA-256 against [the recorded values](../everyday/release/selection.json). Only the full feature comparison downloads MiniLM. See [the Experiment 2 instructions](../everyday/README.md#reproduce-or-audit).

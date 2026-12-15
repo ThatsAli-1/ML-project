@@ -5,9 +5,17 @@ from sklearn.feature_extraction.text import CountVectorizer
 
 
 def inspect_cutoff(train, fitted_vectorizer):
-    """Count eligible terms before the cap, using only the primary training set."""
+    """Count eligible terms before the cap, using only the training set."""
     settings = fitted_vectorizer.get_params()
-    keys = ("analyzer", "ngram_range", "min_df", "token_pattern", "stop_words", "lowercase")
+    keys = (
+        "analyzer",
+        "ngram_range",
+        "min_df",
+        "token_pattern",
+        "stop_words",
+        "lowercase",
+        "preprocessor",
+    )
     counter = CountVectorizer(**{k: settings[k] for k in keys})
     counts = counter.fit_transform(train["text"])
     frequencies = np.asarray(counts.sum(axis=0)).ravel()

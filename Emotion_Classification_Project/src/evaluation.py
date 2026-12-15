@@ -1,6 +1,10 @@
 """Compute all held-out scores using a single, explicit label order."""
 
-from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_fscore_support
+from sklearn.metrics import (
+    accuracy_score,
+    confusion_matrix,
+    precision_recall_fscore_support,
+)
 
 from .data_loader import LABELS
 

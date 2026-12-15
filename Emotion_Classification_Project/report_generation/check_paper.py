@@ -2,24 +2,20 @@
 
 from decimal import ROUND_HALF_UP, Decimal
 from hashlib import sha256
-from statistics import mean, pstdev
 from zipfile import ZipFile
 
-import pandas as pd
 from docx import Document
-
-from .social_evidence import RELEASE, TITLE, read_evidence
 
 
 def check_paper(path, frozen):
-    """Read actual text in tables I–XIV and compare embedded charts to the original PNGs."""
+    """Read actual text in tables I–IX and compare embedded charts to the original PNGs."""
     document = Document(path)
-    if len(document.tables) != 15:
-        raise ValueError("Expected the team roster and fourteen numbered tables.")
+    if len(document.tables) != 10:
+        raise ValueError("Expected the team roster and nine numbered tables.")
+    title = "Emotion Classification in Social Media Text Using Machine Learning: A Comparative and Reproducible Study"
     printed = next(p.text for p in document.paragraphs if p.style.name == "Title")
-    if " ".join(printed.split()) != TITLE or document.core_properties.title != TITLE:
+    if " ".join(printed.split()) != title or document.core_properties.title != title:
         raise ValueError("Incorrect cover or document title")
-    reference, _, _, _ = read_evidence()
     tables = [
         [[cell.text.strip() for cell in row.cells] for row in t.rows[1:]] for t in document.tables
     ]
@@ -82,11 +78,7 @@ def check_paper(path, frozen):
         for table in (3, 4, 5, 7):
             i = [row[0] for row in tables[table]].index(alias)
             if table == 3:
-                match(
-                    table,
-                    i,
-                    [alias, *four(data["cv_scores"]), *four([data["cv_mean"], data["cv_std"]])],
-                )
+                match(table, i, [alias, *four(data["cv_scores"])])
             if table == 4:
                 acc = Decimal(str(data["accuracy"])) * 100
                 printed = acc.quantize(Decimal(".01"), rounding=ROUND_HALF_UP)
@@ -131,92 +123,41 @@ def check_paper(path, frozen):
                         f"{gap:.3f}",
                     ],
                 )
-    averages = []
-    size = frozen["config"]["train_size"]
-    for i, (n, w) in enumerate(
-        [(size // 4, "balanced"), (size // 2, "balanced"), (size, "balanced"), (size, "none")]
-    ):
-        part = [r for r in frozen["extensions"] if r["train_size"] == n and r["weight"] == w]
-        scores = [r["macro_f1"] for r in part]
-        match(8, i, [f"{n:,}", w.title(), *four(scores + [mean(scores), pstdev(scores)])])
-        if n == size:
-            keys = ("macro_precision", "macro_recall", "macro_f1", "f1_love", "f1_surprise")
-            averages.append([mean(r[k] for r in part) for k in keys])
-            match(9, i - 2, [w.title(), *four(averages[-1])])
-    match(9, 2, ["Difference", *[f"{x - y:+.4f}" for x, y in zip(*averages)]])
     for i, r in enumerate(frozen["qualitative"]):
         match(
-            10, i, [r["source_id"], r["excerpt"], r["actual"], r["predicted"], f"{r['margin']:.3f}"]
+            8, i, [r["source_id"], r["excerpt"], r["actual"], r["predicted"], f"{r['margin']:.3f}"]
         )
-    # Reconstruct the follow-up tables from fold and row data, independently of
-    # the generator, which uses the released metrics and confusion matrices.
-    from sklearn.metrics import f1_score
-
-    folds = pd.read_csv(RELEASE / "folds.csv", float_precision="round_trip")
-    features = {
-        "words": "Words",
-        "words_chars": "Words + characters",
-        "words_minilm_half": "Words + MiniLM × 0.5",
-        "words_minilm": "Words + MiniLM × 1",
-        "words_chars_minilm": "Words + characters + MiniLM",
-    }
-    for i, (key, name) in enumerate(features.items()):
-        part = folds[folds.recipe == key]
-        objective = (part.GoEmotions + part.Kaggle) / 2
-        v = (part.GoEmotions.mean(), part.Kaggle.mean(), objective.mean(), objective.std())
-        match(11, i, [name, *[f"{x:.5f}" for x in v]])
-
-    data = pd.read_csv(RELEASE / "predictions.csv")
-    emotional = data[data.label < 6]
-    methods = {
-        "paper_svm": "Original SVM",
-        "mixed_words": "Mixed, words",
-        "everyday": "Mixed, words + characters",
-    }
-    for i, (key, name) in enumerate(methods.items()):
-        row = [name]
-        for source in ("GoEmotions", "Kaggle"):
-            group = emotional[emotional.source == source]
-            score = f1_score(
-                group.label, group[key], labels=range(6), average="macro", zero_division=0
-            )
-            row.extend([f"{(group.label == group[key]).sum():,}", f"{score:.4f}"])
-        match(12, i, row)
-    go = data[data.source == "GoEmotions"]
-    for i, label in enumerate(metrics["labels"]):
-        group = go[go.label == i]
-        counts = [int((group[key] == i).sum()) for key in methods]
-        recall = (Decimal(100 * counts[-1]) / len(group)).quantize(
-            Decimal(".01"), rounding=ROUND_HALF_UP
-        )
-        match(13, i, [label.title(), len(group), *counts, f"{recall}%"])
+    wording = frozen["wording"]
+    all_cases = {"n": totals[2], "correct": sum(row[i] for i, row in enumerate(counts))}
+    for key in ("n", "correct"):
+        if sum(group[key] for group in wording.values()) != all_cases[key]:
+            raise ValueError("Wording totals disagree with the held-out confusion counts.")
     for i, (name, group) in enumerate(
-        [("Emotional", go[go.label < 6]), ("Neutral", go[go.label == 6])]
+        [
+            ("Present", wording["present"]),
+            ("Absent", wording["absent"]),
+            ("All messages", all_cases),
+        ]
     ):
-        answers = group[group.answered]
-        right = (answers.everyday == answers.label).sum()
-        match(
-            14,
-            i,
-            [
-                name,
-                f"{len(group):,}",
-                len(answers),
-                right,
-                len(answers) - right,
-                f"{len(group) - len(answers):,}",
-            ],
-        )
+        n, hits = group["n"], group["correct"]
+        printed = (Decimal(100 * hits) / n).quantize(Decimal(".01"), rounding=ROUND_HALF_UP)
+        match(9, i, [name, f"{n:,}", f"{hits:,}", f"{n - hits:,}", f"{printed}%"])
     with ZipFile(path) as archive:
         digests = {
             sha256(archive.read(n)).hexdigest()
             for n in archive.namelist()
             if n.startswith("word/media/")
         }
-    figures = ["class_retention", "workflow", "confusion_all"]
+    figures = [
+        "class_retention",
+        "workflow",
+        "cv_performance",
+        "macro_scores",
+        "confusion_all",
+        "per_class",
+        "milestone_comparison",
+    ]
     for fig in figures:
         if frozen["reference_only_sha256"][f"figures/{fig}.png"] not in digests:
             raise ValueError(f"Paper figure missing or changed: {fig}")
-    if reference["sha256"]["everyday/comparison.png"] not in digests:
-        raise ValueError("Missing or changed two-source comparison chart")
-    return f"Word title and tables I–XIV checked ({checks} entries). All 4 research figure images match."
+    return f"Word title and tables I–IX checked ({checks} entries). All {len(figures)} figure images match."

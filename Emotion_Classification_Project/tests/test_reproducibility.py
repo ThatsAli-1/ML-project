@@ -1,7 +1,7 @@
 """Repeat a small seeded run and check identities in the submitted artifacts."""
 
-from itertools import islice, product
 import json
+from itertools import islice, product
 from pathlib import Path
 from string import ascii_lowercase
 
@@ -72,19 +72,20 @@ def test_submitted_split_and_predictions_agree():
         assert measured["macro_f1"] == pytest.approx(scores["macro_f1"])
 
 
-def test_extension_samples_disjoint_and_training_sizes_nested():
-    primary = pd.read_csv(RESULTS / "split_manifest.csv")
-    extra = pd.read_csv(RESULTS / "extensions_manifest.csv")
-    assert extra.source_id.is_unique
-    assert set(extra.source_id).isdisjoint(primary.source_id)
-    assert set(extra.seed) == set(load_config(ROOT)["extension_seeds"])
-    for _, sample in extra.groupby("seed"):
-        train = sample.loc[sample.split == "train"]
-        test = sample.loc[sample.split == "test"]
-        assert len(train) == 16000 and len(test) == 4000
-        previous = set()
-        for size in [4000, 8000, 16000]:
-            current = set(sample.loc[sample[f"train_{size}"] == 1, "source_id"])
-            assert previous < current <= set(train.source_id)
-            assert len(current) == size
-            previous = current
+def test_classifiers_have_one_score_per_shared_fold():
+    config = load_config(ROOT)
+    cv = pd.read_csv(RESULTS / "cross_validation.csv")
+    assert not cv.duplicated(["model", "fold"]).any()
+    assert set(cv.model) == set(build_models(config))
+    for _, part in cv.groupby("model"):
+        assert set(part.fold) == set(range(1, config["folds"] + 1))
+    assert len(cv) == len(build_models(config)) * config["folds"]
+
+
+def test_selected_pipeline_agrees_on_raw_and_prepared_messages():
+    from predict import EXAMPLES, load_selected, predict_emotion
+    from src.preprocessing import normalize
+
+    model = load_selected()
+    expected = [LABELS[i] for i in model.predict([normalize(x) for x in EXAMPLES])]
+    assert [predict_emotion(model, x) for x in EXAMPLES] == expected

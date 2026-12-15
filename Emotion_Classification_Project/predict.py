@@ -28,10 +28,25 @@ def load_selected():
 
 
 def predict_emotion(pipeline, text):
-    cleaned = normalize(text)
-    if not cleaned:
+    if not normalize(text):
         raise ValueError("Please enter text containing English letters.")
-    return LABELS[int(pipeline.predict([cleaned])[0])]
+    return LABELS[int(pipeline.predict([text])[0])]
+
+
+def matched_terms(pipeline, text):
+    """Return the unigrams and bigrams actually represented in this input."""
+    vectorizer = pipeline.named_steps["tfidf"]
+    tokens = vectorizer.build_analyzer()(text)
+    return list(dict.fromkeys(term for term in tokens if term in vectorizer.vocabulary_))
+
+
+def show_prediction(pipeline, text, explain=False):
+    print("Predicted emotion:", predict_emotion(pipeline, text))
+    terms = matched_terms(pipeline, text)
+    if not terms:
+        print("Warning: no terms matched the training vocabulary. This label has no word evidence.")
+    elif explain:
+        print("Matched terms:", ", ".join(terms))
 
 
 def main():
@@ -44,6 +59,7 @@ def main():
     mode.add_argument(
         "--examples", action="store_true", help="Classify six demonstration sentences"
     )
+    parser.add_argument("--explain", action="store_true", help="Show matching TF-IDF terms")
     args = parser.parse_args()
     try:
         pipeline = load_selected()
@@ -51,12 +67,13 @@ def main():
         parser.error("Missing fitted model or results. Run run_experiment.py first.")
     if args.text is not None:
         try:
-            print("Predicted emotion:", predict_emotion(pipeline, args.text))
+            show_prediction(pipeline, args.text, args.explain)
         except ValueError as error:
             parser.error(str(error))
     elif args.examples:
         for message in EXAMPLES:
-            print(f"{message} -> {predict_emotion(pipeline, message)}")
+            print(message)
+            show_prediction(pipeline, message, args.explain)
     else:
         print("Enter a sentence at a time. Type :quit to exit.")
         while True:
@@ -64,10 +81,12 @@ def main():
                 message = input("> ")
             except (EOFError, KeyboardInterrupt):
                 break
+            if not message.strip():
+                continue
             if message.strip().lower() == ":quit":
                 break
             try:
-                print("Predicted emotion:", predict_emotion(pipeline, message))
+                show_prediction(pipeline, message, args.explain)
             except ValueError as error:
                 print(error)
 

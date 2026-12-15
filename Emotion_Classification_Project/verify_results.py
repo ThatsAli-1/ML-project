@@ -13,7 +13,6 @@ import numpy as np
 import pandas as pd
 
 from report_generation.error_review import check_review
-from report_generation.social_evidence import read_evidence
 from report_generation.vocabulary import inspect_cutoff
 from src.data_loader import LABELS, load_config, load_data, profile, sha256
 from src.feature_extraction import make_vectorizer
@@ -39,8 +38,6 @@ STABLE = [
     "distribution.csv",
     "milestone_comparison.csv",
     "data_profile.json",
-    "extensions.csv",
-    "extensions_manifest.csv",
 ]
 FIGURES = """
     class_original class_cleaned preprocessing split_distribution accuracy macro_f1
@@ -159,7 +156,7 @@ def check_data(dataset, config, metrics):
     for name, frame in zip(("original", "retained", "train", "test"), (raw, clean, train, test)):
         counts = [int((frame.label == k).sum()) for k in range(len(LABELS))]
         check(counts, metrics["distribution"][name], f"distribution.{name}")
-    return clean, train, test
+    return train, test
 
 
 def check_models(metrics, train, test, config):
@@ -237,49 +234,6 @@ def check_models(metrics, train, test, config):
     return lines
 
 
-def check_extensions(clean, primary_ids, extension_rows, config):
-    """Check the sensitivity experiments against their disjoint held-out predictions."""
-    records = csv("extensions_manifest.csv")
-    require(records.source_id.is_unique, "Repeated extension source ID")
-    require(set(records.source_id).isdisjoint(primary_ids), "Extension uses primary rows")
-    check(
-        records.label.tolist(),
-        clean.set_index("source_id").loc[records.source_id, "label"].tolist(),
-        "extension labels",
-    )
-    check(records.seed.unique().tolist(), config["extension_seeds"], "extension seeds")
-    n = config["train_size"]
-    variants = [(n // 4, "balanced"), (n // 2, "balanced"), (n, "balanced"), (n, "none")]
-    planned = [
-        (seed, size, weight) for seed in config["extension_seeds"] for size, weight in variants
-    ]
-    check([(r["seed"], r["train_size"], r["weight"]) for r in extension_rows], planned, "variants")
-    for row in extension_rows:
-        part = records[records.seed == row["seed"]]
-        size, weight = row["train_size"], row["weight"]
-        flags = part[f"train_{size}"]
-        pred = part[f"pred_{size}_{weight}"]
-        held = part.split == "test"
-        check(len(part), config["sample_size"], "extension sample size")
-        check(int((~held).sum()), n, "extension training size")
-        require((part.split.isin(["train", "test"])).all(), "Invalid extension split")
-        require(
-            flags.isin([0, 1]).all() and flags.sum() == size and not flags[held].any(),
-            "Invalid extension training membership",
-        )
-        require(pred[~held].isna().all(), "Extension predictions outside holdout")
-        measured = recount(part.label[held], pred[held])
-        values = {
-            key: measured[key]
-            for key in ("accuracy", "macro_f1", "macro_precision", "macro_recall")
-        }
-        values.update(
-            {"f1_" + label: entry["f1"] for label, entry in measured["per_class"].items()}
-        )
-        name = f"extension {row['seed']}/{size}/{weight}"
-        check({k: row[k] for k in values}, values, name, 1e-15)
-
-
 def hashes(paths):
     return {name: sha256(ROOT / name) for name in paths}
 
@@ -320,12 +274,10 @@ def verify(dataset, reference, strict=False):
     }
     check(ids, reference["split_ids"], "ordered split IDs")
     check(historical, reference["historical"], "historical")
-    extensions = csv("extensions.csv").to_dict("records")
-    check(extensions, reference["extensions"], "paper.extensions")
     if strict:
         check(hashes(variable), variable, "archived bytes")
         check(csv("timings.csv").to_dict("records"), reference["timings"], "archived timings")
-    clean, train, test = check_data(dataset, config, metrics)
+    train, test = check_data(dataset, config, metrics)
     lines = [
         f"Dataset SHA-256  {reference['dataset_sha256']}",
         f"Split SHA-256    {reference['split_sha256']}",
@@ -333,11 +285,8 @@ def verify(dataset, reference, strict=False):
         *check_models(metrics, train, test, config),
         f"Selected by training CV macro-F1: {metrics['selected_model']}.",
     ]
-    check_extensions(clean, set(train.source_id) | set(test.source_id), extensions, config)
-    lines.append("Error excerpts and decision score contributions verified against the fitted SVM.")
-    lines.append(
-        f"{len(extensions)} extension rows checked against their own held-out predictions."
-    )
+    check(wording_counts(test, metrics["selected_model"]), reference["wording"], "wording counts")
+    lines.append("Held-out wording counts, error excerpts and SVM term contributions verified.")
     history = pd.DataFrame(compare(metrics, historical))
     actual = (RESULTS / "milestone_comparison.csv").read_text(encoding="utf-8")
     require(
@@ -363,29 +312,46 @@ def verify(dataset, reference, strict=False):
     if changes:
         lines.append("Software differences from the paper run")
         lines.extend(changes)
-    lines.extend(check_second_study(test, reference["dataset_sha256"]))
     return lines
 
 
-def check_second_study(test, dataset_hash):
-    """Bind the primary post-hoc check and the independent release to the paper."""
-    from everyday.experiment import FEEL
-    from everyday.verify import verify as verify_comments
-
-    reference, _, selection, _ = read_evidence()
+def wording_counts(test, selected):
+    """Describe errors on the same test rows after evaluation. Never used in fitting."""
     predictions = csv("predictions.csv").set_index("source_id").loc[test.source_id]
-    right = predictions["Linear SVM"].to_numpy() == test.label.to_numpy()
-    has_feel = test.text.str.contains(FEEL).to_numpy()
-    counts = {
+    right = predictions[selected].to_numpy() == test.label.to_numpy()
+    present = test.text.str.contains(r"\b(?:feel|feels|felt|feelings?)\b").to_numpy()
+    return {
         name: {"n": int(mask.sum()), "correct": int(right[mask].sum())}
-        for name, mask in [("feel", has_feel), ("no_feel", ~has_feel)]
+        for name, mask in [("present", present), ("absent", ~present)]
     }
-    check(counts, reference["primary_slices"], "primary wording analysis")
-    check(selection["kaggle_sha256"], dataset_hash, "shared source")
-    verify_comments()
+
+
+def check_archive(reference):
+    """Check a downloaded copy without the raw CSV or loading serialized estimators."""
+    stable = reference["artifact_sha256"]
+    check(sorted(stable), sorted("results/" + name for name in STABLE), "manifest files")
+    check(load_config(ROOT), reference["config"], "config")
+    check(hashes(stable), stable, "result files")
+    archived = reference["reference_only_sha256"]
+    check(hashes(archived), archived, "archived files")
+    metrics = read_json(RESULTS / "metrics.json")
+    check(metrics, reference["metrics"], "metrics")
+    rows = csv("predictions.csv")
+    split = csv("split_manifest.csv")
+    check(
+        rows.source_id.tolist(), split.loc[split.split == "test", "source_id"].tolist(), "test rows"
+    )
+    check(
+        rows.true_label.tolist(), split.loc[split.split == "test", "label"].tolist(), "test labels"
+    )
+    for name in MODEL_FILES:
+        recounted = recount(rows.true_label, rows[name])
+        expected = metrics["models"][name]
+        check(recounted, {key: expected[key] for key in recounted}, name, tolerance=1e-15)
     return [
-        "Primary wording analysis matched the original test rows and predictions.",
-        "Follow-up files, fold ranking, development threshold and both held-out sources verified.",
+        f"{len(stable)} deterministic files and {len(archived)} archived files match.",
+        f"Recounted all four candidates on {len(rows):,} shared held-out rows.",
+        "Source reconstruction and model replay require the Kaggle CSV and the full check.",
     ]
 
 
@@ -395,24 +361,36 @@ def main():
     parser.add_argument(
         "--paper", type=Path, help="Also check the title, tables and charts in the submitted DOCX."
     )
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--archive-only",
+        action="store_true",
+        help="Check the downloaded files and recount scores offline, without the Kaggle CSV.",
+    )
+    mode.add_argument(
         "--strict-reference", action="store_true", help="Also check original run bytes."
     )
     args = parser.parse_args()
     try:
         frozen = read_json(MANIFEST)
-        lines = verify(args.dataset, frozen, args.strict_reference)
+        lines = (
+            check_archive(frozen)
+            if args.archive_only
+            else verify(args.dataset, frozen, args.strict_reference)
+        )
         if args.paper:
             from report_generation.check_paper import check_paper
 
             lines.append(check_paper(args.paper, frozen))
-        report = "PASS | Research paper results verified\n" + "\n".join(lines)
+        title = "Offline archive check" if args.archive_only else "Research paper results verified"
+        report = "PASS | " + title + "\n" + "\n".join(lines)
         status = 0
     except Exception as error:
         report = f"FAIL | {type(error).__name__}: {error}"
         status = 1
-    RESULTS.mkdir(exist_ok=True)
-    (RESULTS / "verification_report.txt").write_text(report + "\n", encoding="utf-8")
+    if not args.archive_only:
+        RESULTS.mkdir(exist_ok=True)
+        (RESULTS / "verification_report.txt").write_text(report + "\n", encoding="utf-8")
     print(report)
     return status
 

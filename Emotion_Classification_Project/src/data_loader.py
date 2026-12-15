@@ -48,3 +48,19 @@ def profile(raw):
             bool(raw["Unnamed: 0"].equals(raw["source_id"])) if "Unnamed: 0" in raw else None
         ),
     }
+
+
+def load_source(path, config):
+    """Check the pinned source before any sampling or fitting takes place."""
+    if not Path(path).is_file():
+        raise FileNotFoundError("Missing text.csv. See data/README.md for download instructions.")
+    fingerprint = sha256(path)
+    if fingerprint != config["dataset_sha256"]:
+        raise ValueError(
+            f"Expected Kaggle v1 SHA-256 {config['dataset_sha256']}, found {fingerprint}. "
+            "Use the unedited file from the archive."
+        )
+    raw = load_data(path)
+    if len(raw) != config["expected_records"]:
+        raise ValueError(f"Unexpected row count: {len(raw)}")
+    return raw, fingerprint

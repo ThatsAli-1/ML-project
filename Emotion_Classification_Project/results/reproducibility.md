@@ -1,6 +1,6 @@
 # Reproduction record
 
-Run started 2026-12-14T16:43:04+00:00.
+Run started 2026-12-14T23:03:53+00:00.
 Dataset SHA-256 `5f2254945d620f7013d8b516c1bde76791af54cc6c94984404c136886285b430`
 
 Split SHA-256 `36f44516ee2fb7546da2837ed0eed5f572fb81adee86f1e873518c31006f7edc`
@@ -26,6 +26,6 @@ Training CV selected **Linear SVM** before the held-out scores were computed.
 
 See milestone_comparison.csv for every difference. The previous split IDs, fold assignments and implementation were unavailable. Matching class totals cannot establish that the same records were sampled.
 
-The extension samples exclude all primary records. See extensions.csv for separate comparisons and run_metadata.json for settings and versions.
+See run_metadata.json for the fixed settings and software versions. The selected pipeline accepts raw English messages via predict.py.
 
 Run `python verify_results.py` against the frozen submission to check this run.

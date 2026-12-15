@@ -1,10 +1,10 @@
 """Exercise the training pipeline, submitted model binaries and command line."""
 
 import json
-from pathlib import Path
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 import joblib
 import numpy as np
@@ -151,3 +151,46 @@ def test_prediction_interface_matches_selected_pipeline():
         emotions = re.findall(r"\b(" + "|".join(LABELS) + r")\b", result.stdout.lower())
         assert emotions == expected
         assert "%" not in result.stdout
+
+
+def test_saved_pipeline_handles_raw_input_and_shows_matched_terms():
+    from predict import load_selected, matched_terms
+
+    model = load_selected()
+    message = "@angry I feel #HAPPY! https://example.com/terrified"
+    raw = model["tfidf"].transform([message])
+    cleaned = model["tfidf"].transform([normalize(message)])
+    assert (raw != cleaned).nnz == 0
+    assert model["tfidf"].preprocessor is normalize
+    terms = matched_terms(model, message)
+    assert "happy" in terms and "angry" not in terms and "terrified" not in terms
+
+
+def test_no_word_evidence_is_flagged_without_changing_the_label(capsys):
+    from predict import load_selected, show_prediction
+
+    model = load_selected()
+    text = "zzzzxyzzqzz"
+    assert model["tfidf"].transform([text]).nnz == 0
+    show_prediction(model, text)
+    output = capsys.readouterr().out
+    assert "no terms matched" in output
+    assert f"Predicted emotion: {predict_emotion(model, text)}" in output
+
+
+def test_select_model_uses_training_scores_and_leaves_candidates_unfitted(monkeypatch):
+    from src import training
+
+    config = load_config(ROOT)
+    training_rows, folds = object(), object()
+    scores = iter(([0.1] * 5, [0.8] * 5, [0.5] * 5, [0.4] * 5))
+
+    def validation_only(pipeline, rows, indices):
+        assert rows is training_rows and indices is folds
+        return next(scores)
+
+    monkeypatch.setattr(training, "cross_validate", validation_only)
+    selected, pipelines, results = training.select_model(training_rows, folds, config)
+    assert selected == "Logistic Regression"
+    assert results[selected]["cv_mean"] == pytest.approx(0.8)
+    assert all(not hasattr(model["tfidf"], "vocabulary_") for model in pipelines.values())

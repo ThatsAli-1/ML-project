@@ -8,7 +8,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from verify_results import MANIFEST, PAPER, RESULTS, STABLE, csv, hashes, read_json, verify
+from src.data_loader import load_data
+from src.preprocessing import normalize
+from verify_results import (
+    MANIFEST,
+    PAPER,
+    RESULTS,
+    STABLE,
+    csv,
+    hashes,
+    read_json,
+    verify,
+    wording_counts,
+)
 
 
 def main():
@@ -23,6 +35,10 @@ def main():
     ]
     for pattern in ("figures/*.png", "figures/*.pdf", "saved_models/*.joblib"):
         files.extend(path.relative_to(ROOT).as_posix() for path in sorted(ROOT.glob(pattern)))
+    ids = csv("predictions.csv").source_id
+    held = load_data(args.dataset).set_index("source_id").loc[ids].reset_index()
+    held["text"] = held.text.map(normalize)
+    metrics = read_json(RESULTS / "metrics.json")
     snapshot = {
         "split_ids": {
             name: group.source_id.tolist()
@@ -31,9 +47,9 @@ def main():
         "profile": read_json(RESULTS / "data_profile.json"),
         "hardware": metadata["hardware"],
         "qualitative": read_json(PAPER / "qualitative.json"),
-        "metrics": read_json(RESULTS / "metrics.json"),
+        "metrics": metrics,
         "historical": read_json(PAPER / "milestone.json"),
-        "extensions": csv("extensions.csv").to_dict("records"),
+        "wording": wording_counts(held, metrics["selected_model"]),
         "timings": csv("timings.csv").to_dict("records"),
         "config": metadata["config"],
         "versions": metadata["versions"],

@@ -4,63 +4,56 @@ King Faisal University · Computer Science · CS-415 · Final submission
 
 **[Download the complete submission](https://github.com/ThatsAli-1/ML-project/raw/refs/heads/main/Final_Submission.zip)**
 
-[Read the PDF](Final_Submission/01_Research_Paper/Final_Research_Paper.pdf) · [Editable Word report](Final_Submission/01_Research_Paper/Final_Research_Paper.docx) · [Download only the source code and models](https://github.com/ThatsAli-1/ML-project/raw/refs/heads/main/Final_Submission/02_Source_Code/Emotion_Classification_Project.zip)
+[Read the paper](Final_Submission/01_Research_Paper/Final_Research_Paper.pdf) · [Edit in Word](Final_Submission/01_Research_Paper/Final_Research_Paper.docx) · [Download the code and trained models](https://github.com/ThatsAli-1/ML-project/raw/refs/heads/main/Final_Submission/02_Source_Code/Emotion_Classification_Project.zip) · [Testing guide](Emotion_Classification_Project/README.md)
 
-The 15-page report covers both experiments. Pages 7–10 compare the original classifiers and examine their errors. Pages 11–13 explain the new training data, feature comparison, fresh test sets and interactive behavior. Page 14 covers limitations and reproduction.
+## One experiment with four classifiers
 
-## What changed on fresh messages?
+Which classifier best distinguishes sadness, joy, love, anger, fear and surprise in English social media posts? We used one stratified sample of 20,000 messages from Kaggle Emotions. The four candidates shared the same five training folds and the same 4,000 held-out messages. **Linear SVM** won on the 16,000 training examples by mean validation macro-F1, before we scored the test set.
 
-The original linear SVM classified 3,821 of 4,000 messages correctly on its first Kaggle test (95.53% accuracy, 0.9498 macro-F1). We kept that model fixed and compared it with two SVMs trained on Kaggle and Reddit data. The table shows six-way accuracy on **new** samples.
+| Candidate | Mean CV macro-F1 | Correct out of 4,000 | Test accuracy | Test macro-F1 |
+|---|---:|---:|---:|---:|
+| Majority baseline | 0.0861 | 1,393 | 34.83% | 0.0861 |
+| Logistic regression | 0.9163 | 3,722 | 93.05% | 0.9240 |
+| **Linear SVM** | **0.9428** | **3,821** | **95.53%** | **0.9498** |
+| Random forest | 0.9096 | 3,685 | 92.13% | 0.9199 |
 
-| Test set | Original SVM | Mixed words | Mixed words and characters |
-|---|---:|---:|---:|
-| 622 emotional Reddit comments | 35.05% | 77.33% | **78.78%** |
-| 4,000 new Kaggle messages | **95.00%** | 93.35% | 94.10% |
+**How far does 95.53% carry?** The score describes this cleaned Kaggle test set. A form of “feel” appears in 3,952 of the 4,000 messages. Only 48 lack one, and the selected classifier got 21 of those right. Page 13 of the paper examines these same predictions and explains why short messages can be difficult.
 
-The selected word and character SVM made 272 more correct Reddit predictions and 36 fewer correct Kaggle predictions than the original model. The interactive version can display **uncertain**. It answered 429 of 622 emotional comments and withheld a label for 1,481 of 1,584 neutral comments. Across both groups, 374 of 532 issued labels were correct.
+## Run the saved model on Windows
 
-## Try both models in Git Bash on Windows
-
-1. Extract `Final_Submission.zip`. The PDF and Word versions are in `01_Research_Paper`.
-2. Open `02_Source_Code` and extract `Emotion_Classification_Project.zip`. If you cloned the repository, use the existing [project directory](Emotion_Classification_Project/) instead.
-3. Open Git Bash in the folder containing **both** `requirements.txt` and `predict.py`. Use 64-bit Python 3.12 and run the commands below.
+1. Extract `Final_Submission.zip`. Open `Final_Submission/02_Source_Code` and extract `Emotion_Classification_Project.zip`. For a Git clone, open the existing [project folder](Emotion_Classification_Project/).
+2. Open **Git Bash** in the folder containing both `requirements.txt` and `predict.py`. Use 64-bit Python 3.12.
+3. Run the commands below. The saved model and the offline checks work without a Kaggle download.
 
 ```bash
 ls requirements.txt predict.py
 py -3.12 -m venv .venv
 source .venv/Scripts/activate
 python -m pip install -r requirements.txt
-python -m everyday --interactive --compare
+python verify_results.py --archive-only
+python -m pytest tests/ -q
+python predict.py --interactive --explain
 ```
 
-Enter one English sentence per line. Type `:quit` to exit. **Paper SVM** is the original model and **Everyday** is the updated model. Neither needs a dataset download for predictions. The guide includes [PowerShell, Linux and macOS setup](Emotion_Classification_Project/README.md#1-set-up-python).
+Enter one English sentence per line. The terminal shows the selected model’s prediction and the vocabulary it recognizes. Type `:quit` to exit.
 
-## Verify and reproduce
+## Reproduce the paper
 
-With the same environment active, run the offline checks from the project directory.
-
-```bash
-python -m pytest tests/ everyday/ -q
-python -m everyday.verify
-```
-
-For full verification, follow the [Kaggle v1 setup](Emotion_Classification_Project/data/README.md). Preserve the trained models in a fresh copy. The replay command downloads the pinned GoEmotions files on first use.
+Use the [setup guide](Emotion_Classification_Project/README.md#1-set-up-python) for PowerShell, macOS and Linux. Follow the [dataset guide](Emotion_Classification_Project/data/README.md) to place the original Kaggle v1 file at `data/text.csv`. Use a working copy for training, which replaces the saved outputs.
 
 ```bash
 python verify_results.py --strict-reference
-python -m everyday.replay
+python run_experiment.py --dataset data/text.csv
+python verify_results.py
 ```
 
-- [Step-by-step guide for both experiments](Emotion_Classification_Project/README.md) includes retraining commands and a check of the actual Word tables and figures.
-- [Experiment 1 notebook](Emotion_Classification_Project/notebooks/Emotion_Classification.ipynb) covers the benchmark and sampling checks.
-- [Experiment 2 notebook](Emotion_Classification_Project/everyday/Walkthrough.ipynb) and [methods](Emotion_Classification_Project/everyday/README.md) cover all five feature configurations, the decision rule and both test sources.
-- [Verification summary](Emotion_Classification_Project/results/qa_summary.md) includes the submitted paper checksums and limitations.
+The [implementation guide](Emotion_Classification_Project/README.md#4-system-design) maps Géron’s project checklist to the code. The [executed notebook](Emotion_Classification_Project/notebooks/Emotion_Classification.ipynb) walks through the shared split, model selection and prediction errors. The [verification summary](Emotion_Classification_Project/results/qa_summary.md) records what was checked and how the scores compare with the course milestone.
 
-## Check the download
+## Check a ZIP download
 
-To check a download in Git Bash, run `sha256sum Final_Submission.zip` in its folder. Compare the result with the first entry below.
+Run `sha256sum Final_Submission.zip` in Git Bash from the download folder and compare the digest below. The second digest identifies the inner source ZIP.
 
 ```text
-f8d81569141982bfd9f06f7bc5cbc7d6239157decf4a7bca2b2287a3d59945f4  Final_Submission.zip
-ee409148da9994e56f333b4758f978bf86b23c6a4c8c5c92e4577d49b5111877  Emotion_Classification_Project.zip
+b6b8fa049158597d9655d3a27ad8c685e8f14564583521a76cdccd7834e03038  Final_Submission.zip
+43efb54bca499fe027c9e241db30f12eb9d73ff82db1489d5bad26478ab044d9  Emotion_Classification_Project.zip
 ```

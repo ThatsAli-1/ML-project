@@ -8,8 +8,7 @@ Logistic Regression | 3722/4000 correct | macro-F1 0.9240 | CV 0.9163 ± 0.0054
 Linear SVM | 3821/4000 correct | macro-F1 0.9498 | CV 0.9428 ± 0.0041
 Random Forest | 3685/4000 correct | macro-F1 0.9199 | CV 0.9096 ± 0.0065
 Selected by training CV macro-F1: Linear SVM.
-Error excerpts and decision score contributions verified against the fitted SVM.
-12 extension rows checked against their own held-out predictions.
+Held-out wording counts, error excerpts and SVM term contributions verified.
 Historical comparison (separate from paper verification) at published precision
   model   6/24 match
   class   18/24 match
@@ -19,6 +18,4 @@ Historical comparison (separate from paper verification) at published precision
 See milestone_comparison.csv for each old value, new value and absolute difference.
 All deterministic result files and full-precision paper metrics match.
 All archived binary and timing checksums match.
-Primary wording analysis matched the original test rows and predictions.
-Follow-up files, fold ranking, development threshold and both held-out sources verified.
-Word title and tables I–XIV checked (360 entries). All 4 research figure images match.
+Word title and tables I–IX checked (233 entries). All 7 figure images match.

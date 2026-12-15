@@ -1,7 +1,7 @@
 """Draw each figure directly from the current run and the separate milestone record."""
 
 import json
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import matplotlib as mpl
@@ -253,7 +253,7 @@ def _cv(folder, models):
 
 
 def _historical(folder, models, old):
-    fig = _canvas(3.42, "Held-out macro-F1 across the two studies")
+    fig = _canvas(3.42, "Held-out macro-F1 compared with the milestone")
     ax = _rows(fig, [0.235, 0.114, 0.35, 0.663], list(models))
     current = [m["macro_f1"] for m in models.values()]
     previous = [old[k]["macro_f1"] for k in models]

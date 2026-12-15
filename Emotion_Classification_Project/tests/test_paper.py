@@ -1,4 +1,4 @@
-"""Check the integrated report generator offline, including a deliberately changed result."""
+"""Check the report generator offline, including a deliberately changed result."""
 
 import json
 import subprocess
@@ -25,13 +25,13 @@ def paper(tmp_path_factory):
     )
 
 
-def test_paper_matches_both_experiments(paper):
+def test_paper_matches_one_held_out_comparison(paper):
     path, manifest = paper
     assert "Social Media Text" in Document(path).core_properties.title
-    assert "I–XIV" in check_paper(path, manifest)
+    assert "I–IX" in check_paper(path, manifest)
 
 
-@pytest.mark.parametrize("number", [4, 12, 14])
+@pytest.mark.parametrize("number", [4, 8, 9])
 def test_reject_changed_result(paper, tmp_path, number):
     path, manifest = paper
     copy = Document(path)

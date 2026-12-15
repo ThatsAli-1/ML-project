@@ -5,7 +5,6 @@ import json
 from decimal import ROUND_HALF_UP, Decimal
 from hashlib import sha256
 from pathlib import Path
-from statistics import mean, pstdev, stdev
 
 from layout import (
     BLACK,
@@ -22,13 +21,13 @@ from layout import (
     spacing,
     table,
 )
-from social_evidence import TITLE, read_evidence
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-social, follow, selection, folds = read_evidence()
-reddit = follow["GoEmotions"]
-fresh = follow["Kaggle"]
+TITLE = (
+    "Emotion Classification in Social Media Text Using Machine Learning: "
+    "A Comparative and Reproducible Study"
+)
 TEAM = [
     ["Ali Ahmed Albahrani", "223010869", "Data and preprocessing"],
     ["Muhanad Alsalem", "223012114", "Evaluation and report"],
@@ -50,8 +49,6 @@ dist = metrics["distribution"]
 cfg = snapshot["config"]
 versions = snapshot["versions"]
 hardware = snapshot["hardware"]
-extra = snapshot["extensions"]
-seeds = cfg["extension_seeds"]
 svm = models[chosen]
 cm = svm["confusion_matrix"]
 per = svm["per_class"]
@@ -74,10 +71,6 @@ def pct(x):
 
 def correct(model):
     return sum(row[i] for i, row in enumerate(model["confusion_matrix"]))
-
-
-def series(n, weight="balanced", score="macro_f1"):
-    return [x[score] for x in extra if x["weight"] == weight and x["train_size"] == n]
 
 
 def para(text, lead=None):
@@ -116,9 +109,11 @@ def caption(prefix, text, above=False):
 
 
 def fig(number, name, text, width=WIDTH):
-    filename = "everyday/comparison.png" if name == "comparison" else f"figures/{name}.png"
-    hashes = social["sha256"] if name == "comparison" else snapshot["reference_only_sha256"]
-    if sha256((ROOT / filename).read_bytes()).hexdigest() != hashes[filename]:
+    filename = f"figures/{name}.png"
+    if (
+        sha256((ROOT / filename).read_bytes()).hexdigest()
+        != snapshot["reference_only_sha256"][filename]
+    ):
         raise ValueError("Use the archived submission figures for the paper.")
     p = doc.add_paragraph()
     p.alignment = Align.CENTER
@@ -175,29 +170,29 @@ def cover():
 def introduction():
     page("Abstract")
     para(
-        f"How well does a model trained on English tweets recognize emotion in everyday comments? We compared a majority baseline, logistic regression, a random forest and a linear support vector machine (SVM) on {cfg['sample_size']:,} messages sampled from the Kaggle Emotions corpus after removing duplicates and conflicting labels. The SVM with word and word-pair features led five-fold cross-validation with a mean macro-F1 of {svm['cv_mean']:.4f}. It classified {correct(svm):,} of {test_n:,} held-out messages correctly ({pct(svm['accuracy'])}%)."
+        f"Can a text classifier distinguish six emotions in short English social media posts? We compared a majority baseline, logistic regression, a linear support vector machine (SVM) and a random forest on one stratified sample of {cfg['sample_size']:,} Twitter messages from Kaggle Emotions. Of {audit['original_records']:,} source rows, {audit['retained_records']:,} unique messages remained after we excluded conflicting labels and duplicate copies. We reserved {test_n:,} messages for testing. In each of five training folds we learned term frequency–inverse document frequency (TF-IDF) weights for words and adjacent word pairs."
     )
     para(
-        f"We then trained on both Kaggle messages and Reddit comments from GoEmotions. Three-fold validation favored a linear SVM with word and character features. On 622 single-emotion Reddit comments, six-way accuracy rose from {pct(reddit['paper_svm']['accuracy'])}% to {pct(reddit['everyday']['accuracy'])}%. On a fresh Kaggle sample it fell from {pct(fresh['paper_svm']['accuracy'])}% to {pct(fresh['everyday']['accuracy'])}%. When allowed to withhold a label, the new model declined 93.50% of neutral comments and answered 68.97% of emotional comments. The best model therefore depends on the source of the messages and the cost of leaving a message unanswered."
+        f"The linear SVM led cross-validation with a mean macro-F1 of {svm['cv_mean']:.4f}. It classified {correct(svm):,} of {test_n:,} held-out messages correctly ({pct(svm['accuracy'])}% accuracy) and achieved a test macro-F1 of {svm['macro_f1']:.4f}. Logistic regression reached {models['Logistic Regression']['macro_f1']:.4f}, random forest {models['Random Forest']['macro_f1']:.4f} and the majority baseline {models['Majority baseline']['macro_f1']:.4f}. An error review identified missed negation, competing emotional cues and unfamiliar spellings. The high accuracy applies to this filtered corpus. It provides limited evidence about short replies or messages from other platforms."
     )
     p = para(
-        "emotion classification, social media, TF-IDF, linear SVM, domain shift, abstention",
+        "emotion classification, social media, TF-IDF, linear SVM, macro-F1, reproducibility",
         "Keywords",
     )
     spacing(p, 1, 10, 1.1)
     heading("1   Introduction", 1)
     para(
-        "A complaint that expresses fear may call for reassurance. A complaint that expresses anger may call for an explanation. Both could receive the same negative sentiment label. Distinguishing emotions in social media posts can help researchers describe how readers respond to an event or help service teams identify recurring concerns."
+        "A complaint that describes fear may call for reassurance. A complaint that expresses anger may call for an explanation. Both could receive the same negative sentiment label. Distinguishing these responses can help researchers describe how a group reacts to an event or help service teams summarize recurring concerns."
     )
     para(
-        "Short replies often lack the context needed to make that distinction. A writer can quote another speaker, describe a surprising event without naming an emotion or simply state a fact. A system required to label every message will still name an emotion. Its output describes an association with a dataset label and cannot establish the writer’s internal state."
-    )
-    heading("From a benchmark to a conversation")
-    para(
-        "We used Kaggle Emotions [1], a collection of English Twitter messages, to reconstruct the comparison in the team’s middle milestone [2]. The earlier report recorded settings and sample sizes but omitted the row identifiers. We document what we could reproduce and examine the errors behind the aggregate score."
+        "Short messages offer little context for this distinction. An author can be excited and afraid at the same time, quote another speaker or negate the most conspicuous word in a sentence. A classifier trained on one label per message must choose even when the language permits several readings. Its prediction describes an association with a dataset label. An individual’s internal state remains unknown."
     )
     para(
-        "A recurring expression in the test messages prompted a second experiment. We compared the original classifier with two models trained on both sources, reserving fresh tests for each. We also measured how often the interactive model returned an emotion for a neutral comment. That decision matters whenever a user can enter a sentence of their own."
+        "We use the Kaggle Emotions corpus of English Twitter messages [1] to revisit the team’s middle milestone [2]. The earlier report specified the cleaning rules, model settings and sample sizes, but omitted the individual record identifiers. We separate two questions. How closely can those published results be reconstructed? How reliably can another reader repeat the new measurements with the supplied files?"
+    )
+    heading("What the comparison adds")
+    para(
+        "We examine both model performance and the records on which it is measured. Excluding contradictory labels changes the proportion of each emotion. We quantify that change and trace errors in the single held-out set back to the terms that contributed to each decision. This separates evidence about a particular prediction from claims about the language of an entire class."
     )
 
 
@@ -212,29 +207,27 @@ def background():
     )
     heading("Representations and label inventories")
     para(
-        "BERT learns bidirectional contextual representations before fine-tuning on a downstream task [6]. Context could matter when several emotion words appear together. GoEmotions [7] illustrates a separate design choice. Its roughly 58,000 English Reddit comments use 27 emotion categories or neutral. We use a restricted subset of GoEmotions in our second experiment. We also evaluate features from a frozen sentence encoder. We did not fine-tune BERT."
+        "BERT learns bidirectional contextual representations before fine-tuning on a downstream task [6]. Context could matter when several emotion words appear together. GoEmotions [7] illustrates a separate design choice. Its roughly 58,000 English Reddit comments use 27 emotion categories or neutral. Different domains and label inventories preclude a direct score comparison with our six-way task. We discuss both as related work. Our comparison uses only the six-label Kaggle file and the four classical predictors."
     )
     para(
         "Joachims [8] studied support vector machines for high-dimensional text categorization. Sparse document vectors can contain many useful terms even when each message activates very few of them. This motivates a comparison of two linear classifiers with a tree ensemble on the same word features. The earlier text benchmarks do not predict which model will win here."
     )
     heading("3   Problem statement and research objectives", 1)
     para(
-        "Our primary task assigns one label to an English message from a fixed set of six emotions. These are sadness, joy, love, anger, fear and surprise. We use accuracy to measure the fraction of correct decisions and macro-F1 to give each class equal weight."
+        "Given only the text of one message, predict exactly one supplied label from sadness, joy, love, anger, fear or surprise. We ask three questions."
     )
     para(
-        "Which of four classifiers leads on the training folds? How closely does its test performance match the milestone? We also examine how training size and class weighting affect the selected classifier on three additional samples.",
-        "Experiment 1.",
+        "Which fixed classifier has the highest mean training-fold macro-F1? How close are the new held-out scores and class errors to the milestone? Which errors does the selected classifier make, and how much evidence does it have for short or unfamiliar messages?"
     )
     para(
-        "Can a model trained on both sources improve classification of Reddit comments while retaining accuracy on Kaggle messages? We compare six-way predictions on both sources, then allow the model to abstain. We measure how many emotional comments receive an answer and how often a neutral comment receives an incorrect emotion label.",
-        "Experiment 2.",
+        "We judge success by improvement over the majority predictor, auditable data separation and repeatability. Accuracy describes the fraction correct. Macro-F1 gives each emotion equal influence, and the confusion matrix shows which mistakes aggregate scores conceal."
     )
 
 
 def data_page():
-    page("4   Kaggle dataset and exploratory analysis")
+    page("4   Dataset and exploratory analysis")
     para(
-        f"We downloaded version {cfg['dataset_version']} of Emotions from Kaggle [1] on 14 December 2026. The CSV contains text (object), label (64-bit integer) and an exported integer index. We found {sum(profile['missing'].values())} missing fields. Row positions identify examples for verification. Only the text enters the vectorizer. We sampled the full file independently of the partitions in [5]."
+        f"We obtained version {cfg['dataset_version']} of Emotions from Kaggle [1] on 14 December 2026. The CSV contains text (object), label (64-bit integer) and an exported integer index. We found {sum(profile['missing'].values())} missing fields. Row positions identify examples for verification. Only the text enters the vectorizer. We sampled the full file independently of the partitions described in [5]."
     )
     descriptions = [
         "Source rows",
@@ -278,14 +271,14 @@ def data_page():
 
 
 def methodology():
-    page("5   Proposed methodology for Experiment 1")
+    page("5   Proposed methodology")
     para(
-        "We implemented the comparison with scikit-learn [9]. All four candidates see identical records in identical order. Sampling follows the corpus audit. Every learned transformation stays inside the training portion of the relevant split [10]."
+        "We implemented the comparison with scikit-learn [9]. Each candidate receives the same training records and validation folds. We reserve the test set before fitting any model. Every learned transformation stays inside the training portion of its split [10]."
     )
     fig(
         2,
         "workflow",
-        "Primary experiment. The test branch joins the trained models only after the CV decision.",
+        "The test branch joins the trained models only after the CV decision.",
     )
     heading("5.1   Normalization and conflict handling")
     para(
@@ -296,7 +289,7 @@ def methodology():
     )
     heading("5.2   Text representation")
     para(
-        f"We compute term frequency–inverse document frequency (TF-IDF) weights [11] for individual words and adjacent word pairs. The default tokenizer skips one-character tokens. Terms must occur in at least {cfg['tfidf']['min_df']} training documents. We cap the vocabulary at {cfg['tfidf']['max_features']:,} features. For term t with positive count c in document d, N training documents and document frequency df(t), the unnormalized weight is"
+        f"Each pipeline fits a word TF-IDF vectorizer [11] on unigrams and adjacent bigrams. The default tokenizer skips one-character tokens. Terms must occur in at least {cfg['tfidf']['min_df']} training documents. We cap the vocabulary at {cfg['tfidf']['max_features']:,} features. For term t with positive count c in document d, N training documents and document frequency df(t), the unnormalized weight is"
     )
     equation("w(t, d) = (1 + ln c) × [1 + ln((1 + N) / (1 + df(t)))].")
     para(
@@ -305,14 +298,14 @@ def methodology():
 
 
 def setup():
-    page("6   Experimental setup for the primary study")
+    page("6   Experimental setup")
     heading("6.1   Sampling and model selection")
     para(
         f"With seed {cfg['seed']}, we used the first return of a shuffled, stratified train_test_split call with train_size = {cfg['sample_size']:,}. We repeated this operation within the sample with train_size = {train_n:,} and the same seed. A programmatic intersection check found no shared normalized text between training and test records. The split manifest preserves the order returned by each draw, source identifiers, labels, validation folds and text hashes."
     )
     tab(
         "II",
-        "Label codes and class counts in the retained corpus and the primary split.",
+        "Label codes and class counts in the retained corpus and the shared split.",
         ["Code", "Emotion", "Retained", "Sample", "Train", "Test"],
         [
             [
@@ -362,34 +355,48 @@ def setup():
 
 def cv_page():
     page("7   Experimental results")
-    heading("7.1   Model selection and held-out performance")
+    heading("7.1   Five-fold training comparison")
     para(
-        f"Each of five shuffled, stratified folds used {train_n - train_n // fold_n:,} training and {train_n // fold_n:,} validation rows. For each class we count true positives (TP), false positives (FP) and false negatives (FN). We set undefined ratios to zero. Precision P and recall R determine the class F1 score."
+        f"Shuffled stratified five-fold cross-validation used only the {train_n:,} training records. Each fit learned from {train_n - train_n // fold_n:,} messages and predicted {train_n // fold_n:,}. Each row served once in validation. The same five partitions and the same candidate settings applied throughout. The milestone fixed all candidate settings. We performed no hyperparameter search."
     )
-    equation("P = TP / (TP + FP)      R = TP / (TP + FN)      F1 = 2PR / (P + R)")
     tab(
         "III",
-        "Training macro-F1 by fold, with the mean and population standard deviation (SD).",
-        ["Model", *[f"Fold {i + 1}" for i in range(fold_n)], "Mean", "SD"],
+        "Validation macro-F1 for the five shared folds. The last row identifies the selected model.",
+        ["Model", *[f"Fold {i + 1}" for i in range(fold_n)]],
         [
-            [short[k], *[f"{x:.4f}" for x in [*m["cv_scores"], m["cv_mean"], m["cv_std"]]]]
-            for k, m in models.items()
+            [short[k], *[f"{x:.4f}" for x in models[k]["cv_scores"]]]
+            for k in [name for name in models if name != chosen] + [chosen]
         ],
-        [19, 11, 11, 11, 11, 11, 12, 11],
-        pts=9.0,
-        padding=59,
+        [25, 15, 15, 15, 15, 15],
         accent=chosen,
     )
-    para(
-        f"Macro-F1 averages the six class F1 scores. The linear SVM led every fold and exceeded logistic regression by {svm['cv_mean'] - models['Logistic Regression']['cv_mean']:.4f} on average. We selected it by mean macro-F1 before scoring the test set. Fold SD describes variation across these partitions."
+    fig(
+        3,
+        "cv_performance",
+        "Means and population standard deviations across folds. The detail panel enlarges the range of the learned models. Error bars describe fold variation.",
     )
-    heading("Performance after refitting")
+    heading("Scoring and selection rule")
     para(
-        f"We refitted all four pipelines on {train_n:,} messages each. Accuracy divides the sum of diagonal confusion counts by {test_n:,}. The SVM made {test_n - correct(svm)} errors, compared with {test_n - correct(models['Logistic Regression'])} for logistic regression and {test_n - correct(models['Random Forest'])} for random forest."
+        "For each label, TP counts true positives, FP false positives and FN false negatives. Precision measures how often a predicted class is correct. Recall measures the share of that class recovered. We assign zero to an undefined ratio."
+    )
+    equation("P = TP / (TP + FP)      R = TP / (TP + FN)      F1 = 2PR / (P + R)")
+    para(
+        "Macro-F1 averages the six class F1 values. Weighted scores average by class support. Accuracy equals the sum of diagonal confusion counts divided by the number of test messages. Cross-validation SD uses a divisor of five and does not estimate a confidence interval."
+    )
+    second = models["Logistic Regression"]["cv_mean"]
+    para(
+        f"The SVM ranked first in every fold. Its mean exceeded logistic regression by {svm['cv_mean'] - second:.4f} macro-F1. We selected it by the highest mean before evaluating any candidate on the test set. The majority predictor’s small fold SD ({models['Majority baseline']['cv_std']:.6f}) rounds to zero in Fig. 3."
+    )
+
+
+def heldout():
+    page("7.2   Held-out model comparison")
+    para(
+        f"After selection, we refitted every pipeline on all {train_n:,} training rows and evaluated it on the same {test_n:,} held-out messages. The SVM made {test_n - correct(svm):,} errors. Logistic regression made {test_n - correct(models['Logistic Regression']):,} and random forest made {test_n - correct(models['Random Forest']):,}. The majority predictor assigned joy to every message."
     )
     tab(
         "IV",
-        "Primary test results. P, R and F1 are macro averages. Percentage ties round upward.",
+        "Test results. P, R and F1 are macro averages. Percentage ties round upward.",
         ["Model", "Correct", "Accuracy", "P", "R", "F1"],
         [
             [
@@ -402,6 +409,11 @@ def cv_page():
         ],
         [24, 15, 19, 14, 14, 14],
         accent=chosen,
+    )
+    fig(
+        4,
+        "macro_scores",
+        "Each class contributes equally. Random forest has higher macro recall than logistic regression, while logistic regression has higher macro precision.",
     )
     times = {r["model"]: r for r in snapshot["timings"]}
     tab(
@@ -420,18 +432,39 @@ def cv_page():
         [23, 16, 15, 14, 14, 18],
         accent=chosen,
     )
+    heading("Interpreting the averages")
     para(
-        "Weighting each class by its support makes weighted recall equal to accuracy. The majority predictor assigns joy to every message and misses all five other classes. Timings include TF-IDF processing and exclude cross-validation. They describe one CPU run."
+        "Weighted recall equals accuracy in single-label classification. Each class’s recall contributes its correct count divided by the total test size. The majority predictor illustrates why a second measure matters. It gets more than a third of messages right despite missing every example of five emotions."
+    )
+    para(
+        "The timings include TF-IDF fitting or transformation and exclude cross-validation, serialization and plotting. They describe one CPU run. Other workloads and hardware can change them."
     )
 
 
 def matrices():
-    page("7.2   Class errors in the primary experiment")
+    page("7.3   Where the models disagree")
+    para(
+        "The confusion matrices report the number of examples assigned to each predicted class. Row shading shows the share of that actual class. This allows a minority-class row to be compared with a larger row without treating the underlying counts as equally precise."
+    )
     fig(
-        3,
+        5,
         "confusion_all",
-        "Held-out counts on the same 4,000 messages. Rows show actual labels and columns show predictions. Shading gives each cell’s fraction of its row.",
-        5.99,
+        "Held-out counts for all four predictors. Rows show actual labels and columns show predictions. Each panel covers the same 4,000 messages.",
+    )
+    heading("Two different error patterns")
+    rf = models["Random Forest"]["confusion_matrix"]
+    para(
+        f"Random forest recovered all {rf[5][5]} surprise messages but also assigned surprise to {sum(r[5] for r in rf) - rf[5][5]} messages from other classes. The SVM recovered {cm[5][5]} surprise messages and made {sum(r[5] for r in cm) - cm[5][5]} false surprise predictions. A choice based only on surprise recall would overlook this precision cost."
+    )
+    para(
+        f"The most common SVM error was sadness predicted as joy ({cm[0][1]}), followed by joy predicted as sadness ({cm[1][0]}). Together these account for {pct((cm[0][1] + cm[1][0]) / (test_n - correct(svm)))}% of its mistakes. The two classes also account for {pct(sum(dist['test'][:2]) / test_n)}% of the test set. Large counts alone do not show that the pair is unusually difficult."
+    )
+
+
+def classes():
+    page("7.4   Performance by emotion")
+    para(
+        "A class can produce many mistakes because it is common, because it is hard to retrieve, or both. Table VI separates the number of actual cases from the number missed and the number assigned incorrectly to that label."
     )
     tab(
         "VI",
@@ -452,17 +485,23 @@ def matrices():
         [18, 14, 12, 16, 15, 13, 12],
         pts=9.2,
     )
-    rf = models["Random Forest"]["confusion_matrix"]
+    fig(
+        6,
+        "per_class",
+        "Precision, recall and F1 of the selected model. The horizontal scale runs from 0.90 to 1.00 to resolve small differences.",
+        6.2,
+    )
+    heading("Fear, love and surprise")
     para(
-        f"Random forest recovered all {rf[5][5]} surprise messages and made {sum(r[5] for r in rf) - rf[5][5]} false surprise calls. The SVM recovered {cm[5][5]} with {sum(r[5] for r in cm) - cm[5][5]} false calls. Each extra error would move surprise recall by {100 / per['surprise']['support']:.2f} percentage points. Joy has over 13 times as many examples."
+        f"Fear had the lowest F1 ({per['fear']['f1']:.4f}). Among its {per['fear']['support'] - cm[4][4]} missed cases, {cm[4][0]} went to sadness and {cm[4][1]} to joy. Love showed a different trade-off. The SVM recovered {cm[2][2]} of {per['love']['support']} love messages, but the {sum(row[2] for row in cm) - cm[2][2]} false positives gave it the lowest precision of the six labels."
     )
     para(
-        f"Fear had the lowest SVM F1. Of its missed cases, {cm[4][0]} went to sadness and {cm[4][1]} to joy. The most common error overall was sadness predicted as joy ({cm[0][1]} cases), followed by the reverse ({cm[1][0]}). Together these two labels account for {pct(sum(dist['test'][:2]) / test_n)}% of all test messages."
+        f"Surprise had only {per['surprise']['support']} test examples. Changing one correct prediction to an error would move its recall by {100 / per['surprise']['support']:.2f} percentage points. For joy the same change would move recall by {100 / per['joy']['support']:.2f} points. These different resolutions matter when comparing rounded scores across classes."
     )
 
 
 def historical():
-    page("7.3   Reproduction and sensitivity checks")
+    page("7.5   Comparison with the middle milestone")
     para(
         "The earlier scores come from the team’s report [2, pp. 6–8]. Its seven audit values and 24 counts by class and partition agree with this run. Among four models and six published summary measures per model, only the six majority-baseline values agree at the reported precision."
     )
@@ -490,58 +529,39 @@ def historical():
         pts=9.0,
         accent=chosen,
     )
+    fig(
+        7,
+        "milestone_comparison",
+        "Held-out macro-F1. The majority score agrees at four decimals. The other changes are small enough that the numerical columns are more informative than bar lengths.",
+        6.05,
+    )
+    heading("A cell-by-cell check")
     last = old["models"][chosen]
+    past = last["confusion_matrix"]
+
+    def change(i, j):
+        return f"{past[i][j]} to {cm[i][j]}"
+
     para(
-        f"The SVM correctly classified {correct(last):,} cases in the milestone and {correct(svm):,} here. Of 36 matrix cells, 32 agree. Each of sadness and anger lost one correct decision to the other class. Rounding cannot explain count changes. The original row IDs and fitted vocabulary are unavailable, so the cause remains unresolved."
-    )
-    heading("Training size and class weighting")
-    para(
-        f"We removed all {train_n + test_n:,} primary rows and drew three disjoint stratified samples in the seed order below. Each supplied a common {test_n:,}-row test set. We nested the smaller training sets within the larger ones. Each SVM used seed 42 and learned its own vocabulary."
-    )
-    variants = [(4000, "balanced"), (8000, "balanced"), (16000, "balanced"), (16000, "none")]
-    rows = []
-    for n, w in variants:
-        x = series(n, w)
-        rows.append(
-            [f"{n:,}", w.title(), *[f"{v:.4f}" for v in x], f"{mean(x):.4f}", f"{pstdev(x):.4f}"]
-        )
-    tab(
-        "VIII",
-        "Test macro-F1 on the three additional samples. SD describes these three values.",
-        ["Train", "Weights", *[f"Seed {i}" for i in seeds], "Mean", "SD"],
-        rows,
-        [13, 17, 14, 14, 14, 14, 14],
-        left=(0, 1),
-        pts=9.4,
-    )
-    a, b, c, d = [mean(series(n, w)) for n, w in variants]
-    para(
-        f"Doubling the balanced training set from 4,000 to 8,000 raised mean macro-F1 by {b - a:.4f}. Doubling it again added {c - b:.4f}. All three samples improved at both steps."
-    )
-    columns = ["macro_precision", "macro_recall", "macro_f1", "f1_love", "f1_surprise"]
-    values = [[mean(series(16000, w, k)) for k in columns] for w in ("balanced", "none")]
-    tab(
-        "IX",
-        "Weighting comparison on identical 16,000-row training sets. Values average the three samples.",
-        ["Weights", "Macro P", "Macro R", "Macro F1", "Love F1", "Surprise F1"],
-        [[name, *[f"{v:.4f}" for v in row]] for name, row in zip(["Balanced", "None"], values)]
-        + [["Difference", *[f"{x - y:+.4f}" for x, y in zip(*values)]]],
-        [19, 15, 15, 17, 15, 19],
-        pts=9.3,
+        f"The SVM diagonal fell from {correct(last):,} to {correct(svm):,} correct. Only four cells changed. Correct sadness fell from {change(0, 0)}, while sadness classified as anger rose from {change(0, 3)}. Correct anger fell from {change(3, 3)}, while anger classified as sadness rose from {change(3, 0)}. Thus 32 of 36 counts match. Precision, recall and F1 differ for these two classes only. All six supports match, giving 18 matches in 24 per-class entries."
     )
     para(
-        f"Balancing raised macro-F1 on each sample, by {c - d:.4f} on average. Recall increased at a cost in precision. Love had the largest mean class F1 gain. These paired comparisons cover only the SVM and three draws."
+        "The historical matrix recovers the earlier SVM score to the reported precision. Rounding alone cannot explain integer cell changes. The three named software versions, class totals and documented cleaning rules agree. Terms tied at the feature cap could lead to different vocabularies if term ordering or tie handling differed. The earlier CSV digest, row IDs, exact draw order, vocabulary and fitted parameters are unavailable. We cannot test that explanation or identify specific messages that changed. The companion comparison file lists every difference."
     )
 
 
-def errors():
-    page("7.4   Why everyday sentences can be difficult")
+def discussion():
+    page("8   Discussion")
     para(
-        "We selected four errors after evaluation to illustrate negation, competing cues and limited vocabulary. The excerpts preserve the source spelling. These examples cannot establish how often each type of error occurs."
+        f"The linear SVM exceeded logistic regression by {svm['macro_f1'] - models['Logistic Regression']['macro_f1']:.4f} test macro-F1 under a shared representation. Both linear models can accumulate weak contributions from several words. A tree split instead examines one feature at a time from a random subset. Sparse, distributed cues may favor the linear models here. We did not vary the tree feature budget or isolate the effect of the loss function, so this explanation remains a hypothesis."
+    )
+    heading("8.1   Reading four errors in context")
+    para(
+        "We selected four errors after evaluation to illustrate negation, competing cues and limited vocabulary. The excerpts preserve the source spelling. The selections illustrate possible failure modes and cannot estimate how often each occurs."
     )
     examples = snapshot["qualitative"]
     tab(
-        "X",
+        "VIII",
         "Held-out SVM errors. The gap is the predicted class score minus the supplied class score.",
         ["Row ID", "Excerpt", "Supplied", "Predicted", "Gap"],
         [
@@ -552,7 +572,7 @@ def errors():
         left=(0, 1, 2, 3),
         pts=9.4,
     )
-    heading("Contributions to the decision score")
+    heading("8.2   Contributions to the decision score")
     para(
         "For predicted class p and supplied class y, each active feature contributes its TF-IDF value times the difference in the two class coefficients. The sum of these contributions and the intercept difference reconstructs the decision gap. A positive contribution favors the prediction. The scores have no probability interpretation."
     )
@@ -563,210 +583,92 @@ def errors():
         "Negation.",
     )
     para(
-        f"In row 173698, “scared” contributes {second['scared']:+.3f} toward fear while “excited” contributes {second['excited']:+.3f}. In row 174030, “mad” contributes {third['mad']:+.3f} toward anger and “hurt” contributes {third['hurt']:+.3f}. Both readings have textual support. A single label hides that mixture.",
+        f"In row 173698, “scared” contributes {second['scared']:+.3f} toward fear while “excited” contributes {second['excited']:+.3f}. In row 174030, “mad” contributes {third['mad']:+.3f} toward anger and “hurt” contributes {third['hurt']:+.3f}. Both readings have textual support. One supplied label cannot represent the mixture.",
         "Competing cues.",
     )
     para(
-        f"In row 54482, only “before” and “an” survive vectorization. The spelling “examn” has no fitted feature. The intercept difference alone contributes {examples[-1]['intercept']:+.3f} toward joy. This motivated the character features in Experiment 2.",
+        f"In row 54482, only “before” and “an” survive vectorization. The spelling “examn” has no fitted feature. The intercept difference alone contributes {examples[-1]['intercept']:+.3f} toward joy. The misspelling provides no evidence about an exam to this classifier.",
         "Sparse evidence.",
     )
-    heading("How typical is a message without the word “feel”?")
-    yes, no = [social["primary_slices"][name] for name in ("feel", "no_feel")]
     para(
-        f"After reviewing the errors we counted messages containing the whole words “feel”, “feels”, “feeling”, “feelings” or “felt”. The SVM correctly classified {yes['correct']:,} of {yes['n']:,} messages containing one of these words and {no['correct']} of the remaining {no['n']}. The second group is small and we chose the comparison after inspecting the results. It suggests a gap in the test coverage. It cannot establish that adding a word will improve a prediction."
+        "These calculations account for the model’s arithmetic on each full message. They do not resolve which label a human reader should assign. For example, an exam can evoke fear, joy or neither, and the final excerpt gives no outcome or surrounding conversation."
     )
 
 
-def followup():
-    page("7.5   Experiment 2 on two social media sources")
+def practice():
+    page("8.3   Interpreting the accuracy in practice")
     para(
-        "Following Géron’s project checklist [13], we defined the intended use as classifying short English comments. We reserved fresh test sets, selected features by cross-validation and used a separate development set to decide when to withhold an answer."
+        "A message such as “I love you” is easy for a reader to interpret in many contexts. The classifier sees only the terms that survive its tokenizer and vocabulary filter. A phrase can also appear in messages about loss or rejection. Even a familiar word can point to more than one label."
     )
-    heading("Training and test partitions")
+    heading("What kinds of messages did the test set contain?")
+    counts = snapshot["wording"]
+    with_cue, without = counts["present"], counts["absent"]
     para(
-        f"We kept the {train_n:,} Kaggle training rows and added {selection['train_counts']['GoEmotions']:,} Reddit comments, including {social['neutral_training']:,} neutral examples. From the official GoEmotions partitions [7], [14] we retained only single labels matching the six emotions or neutral. We excluded the other 21 categories and all multilabel comments. Neutral provides an alternative to assigning an emotion."
-    )
-    para(
-        "We removed masked identifiers, links and mentions, lowercased the text and kept punctuation and contractions. For duplicate detection we used the same normalization as in Section 5.1. We excluded empty keys, any key in the cleaned Kaggle corpus and contradictory Reddit training groups. We kept one example per key in training, development and test order."
-    )
-    para(
-        "For Kaggle we excluded all 80,000 previously sampled messages, then drew a stratified test of 4,000 with seed 415. We checked for exact text overlap across partitions. The second experiment uses the original fitted SVM as its reference."
-    )
-    heading("Five representations on the same three folds")
-    para(
-        "We stratified the 33,844 training rows by both source and label (seed 42). Within each fold we fit a balanced seven-class linear SVM with C = 1, L2 regularization and squared hinge loss. We learned word TF-IDF for unigrams and bigrams (minimum frequency of two documents, cap of 40,000) and character TF-IDF for 3–5 character sequences within padded word boundaries (minimum three documents, cap of 50,000). We scaled the normalized character block by 0.6."
-    )
-    para(
-        "For three candidates we added frozen all-MiniLM-L6-v2 features [15] using ONNX Runtime 1.23.2 on CPU. We limited each input to 128 tokens, averaged unpadded token vectors and normalized the 384-dimensional result. Each fold’s objective equally weighted the two sources’ six-class macro-F1 on emotional messages."
-    )
-    names = {
-        "words": "Words",
-        "words_chars": "Words + characters",
-        "words_minilm_half": "Words + MiniLM × 0.5",
-        "words_minilm": "Words + MiniLM × 1",
-        "words_chars_minilm": "Words + characters + MiniLM",
-    }
-    rows = []
-    for recipe, name in names.items():
-        part = [r for r in folds if r["recipe"] == recipe]
-        values = [mean(float(r[k]) for r in part) for k in ("GoEmotions", "Kaggle", "objective")]
-        rows.append(
-            [
-                name,
-                *[f"{v:.5f}" for v in values],
-                f"{stdev(float(r['objective']) for r in part):.5f}",
-            ]
-        )
-    tab(
-        "XI",
-        "Validation macro-F1 and sample SD of the three equally weighted fold scores.",
-        ["Features", "Reddit", "Kaggle", "Mean", "Fold SD"],
-        rows,
-        [42, 15, 15, 14, 14],
-        pts=9.2,
-        padding=57,
-        accent=names[selection["recipe"]],
-    )
-    para(
-        "Words and characters led by less than 0.0001 over the combination with MiniLM. The two were effectively tied. The selected model runs without a sentence encoder."
-    )
-
-
-def transfer():
-    page("7.6   Results on fresh messages")
-    para(
-        "We refitted the selected model and the words-only SVM on the full mixed training set. Each classifier had to choose one of six emotions. We excluded neutral comments from this comparison and evaluated them separately in Section 8."
-    )
-    fig(
-        4,
-        "comparison",
-        "Six-way test accuracy by source. “Paper SVM” denotes the unchanged Experiment 1 model. All three classifiers saw identical messages within each source.",
-        6.16,
+        "After scoring the test set, we counted messages containing any of the whole words “feel”, “feels”, “feeling”, “feelings” or “felt”. Table IX partitions the same predictions reported in Table IV. We used these groups to describe errors after evaluation. They played no role in training or model selection."
     )
     rows = []
-    for key, name in [
-        ("paper_svm", "Original SVM"),
-        ("mixed_words", "Mixed, words"),
-        ("everyday", "Mixed, words + characters"),
+    for name, group in [
+        ("Present", with_cue),
+        ("Absent", without),
+        ("All messages", {"n": test_n, "correct": correct(svm)}),
     ]:
-        rows.append(
-            [
-                name,
-                f"{correct(reddit[key]):,}",
-                f"{reddit[key]['macro_f1']:.4f}",
-                f"{correct(fresh[key]):,}",
-                f"{fresh[key]['macro_f1']:.4f}",
-            ]
-        )
+        n, hits = group["n"], group["correct"]
+        rows.append([name, f"{n:,}", f"{hits:,}", f"{n - hits:,}", pct(hits / n) + "%"])
     tab(
-        "XII",
-        "Correct predictions and macro-F1 on 622 emotional Reddit comments and 4,000 Kaggle messages.",
-        ["Classifier", "Reddit hits", "Reddit F1", "Kaggle hits", "Kaggle F1"],
+        "IX",
+        "Linear SVM predictions by the presence of a form of “feel” in the held-out text.",
+        ["Word group", "Messages", "Correct", "Errors", "Accuracy"],
         rows,
-        [33, 17, 16, 17, 17],
-        pts=9.2,
-        accent="Mixed, words + characters",
+        [29, 19, 17, 16, 19],
+        accent="All messages",
+        padding=72,
     )
     para(
-        f"The mixed model with character features made {correct(reddit['everyday']) - correct(reddit['paper_svm'])} more correct Reddit predictions than the original SVM and {correct(fresh['paper_svm']) - correct(fresh['everyday'])} fewer correct Kaggle predictions. The resulting accuracy changes were +43.73 and −0.90 percentage points. Table IV uses a different Kaggle sample."
+        f"These expressions appear in {pct(with_cue['n'] / test_n)}% of the test set. Only {without['n']} messages lack them. One additional correct prediction in that small group would change its accuracy by {100 / without['n']:.2f} percentage points. We chose the grouping after seeing errors, so it cannot establish that the words cause the performance difference."
     )
-    sub = reddit["slices"]["no_feel"]
-    short_group = reddit["slices"]["short"]
+    heading("8.4   System design and prediction")
     para(
-        f"Among {sub['n']} Reddit comments without a form of “feel”, the correct count rose from {sub['paper_svm']} to {sub['everyday']}. Among {short_group['n']} comments with at most three words after normalization, it rose from {short_group['paper_svm']} to {short_group['everyday']}. On the {fresh['slices']['no_feel']['n']} Kaggle messages without a form of “feel”, both models got {fresh['slices']['no_feel']['everyday']} right. These subgroups can overlap."
-    )
-
-
-def discussion():
-    page("8   Discussion")
-    heading("8.1   How much did the training source matter?")
-    para(
-        "The primary SVM can combine evidence from many sparse word features. Each tree split examines one feature from a random subset. This difference may help explain the linear models’ advantage in Table IV. We did not vary the tree feature budget independently."
+        "We adapted Géron’s machine learning project checklist [13] to a fixed course protocol. We defined the label set and scoring rule, verified the data, reserved the holdout and compared candidates on training folds. The selection function takes only the training records, fold indices and configuration. A separate evaluation function receives the holdout after selection."
     )
     para(
-        "The mixed words-only SVM made 263 more correct Reddit decisions than the original model. That comparison changes the training mix, neutral class, preprocessing and vocabulary settings together. With the same mixed training set, adding character features corrected 25 errors and introduced 16 new ones, a net gain of nine. Results varied by emotion."
-    )
-    rows = []
-    for i, label in enumerate(labels):
-        counts = [
-            reddit[key]["confusion_matrix"][i] for key in ("paper_svm", "mixed_words", "everyday")
-        ]
-        rows.append(
-            [
-                label.title(),
-                sum(counts[0]),
-                *[r[i] for r in counts],
-                pct(counts[2][i] / sum(counts[2])) + "%",
-            ]
-        )
-    tab(
-        "XIII",
-        "Reddit cases classified correctly by each model. Recall refers to the selected mixed model.",
-        ["Emotion", "Cases", "Original", "Mixed words", "Words + chars", "Recall"],
-        rows,
-        [18, 12, 15, 19, 21, 15],
-        pts=9.3,
-        padding=52,
+        "Each saved pipeline includes the same deterministic cleaner, the fitted vectorizer and a classifier. The command-line application reads the winning model name from the results. It can show which words and word pairs matched the fitted vocabulary. If none match, the SVM uses only its intercepts and the application warns the user. A displayed label still represents a forced choice among six emotions."
     )
     para(
-        "The selected model recognized 141 of 150 love comments but only 85 of 129 anger comments. Fourteen of the missed anger cases went to sadness. An overall gain therefore leaves meaningful errors for individual classes."
-    )
-    heading("8.2   What a user sees in interactive mode")
-    para(
-        f"We chose a margin on {selection['development_rows']:,} Reddit development comments, including 606 emotional ones. We tested 0 to 1 in steps of 0.05, requiring at least 50% coverage of emotional comments. We maximized micro-F1 = 2C / (A + E), where C counts correct emotion answers, A all issued labels and E all emotional messages. The winning margin was {selection['threshold']:.2f}. An emotion must strictly beat every rival, including neutral. A tie or a neutral win produces “uncertain”."
-    )
-    g = reddit["selective"]
-    a, n = g["answered_emotions"], g["answered_neutral"]
-    e, z, c = g["emotion_count"], g["neutral_count"], g["correct_emotions"]
-    tab(
-        "XIV",
-        "Interactive decisions on the Reddit test partition. A withheld answer earns no emotion credit.",
-        ["Actual group", "Cases", "Answered", "Correct labels", "Wrong labels", "Withheld"],
-        [
-            ["Emotional", f"{e:,}", a, c, a - c, f"{e - a:,}"],
-            ["Neutral", f"{z:,}", n, 0, n, f"{z - n:,}"],
-        ],
-        [20, 12, 16, 19, 19, 14],
-        pts=9.0,
-        padding=58,
-    )
-    para(
-        f"The model answered {pct(g['emotion_coverage'])}% of emotional comments. Among these answers, {pct(c / a)}% were correct. Including the {n} emotion labels assigned to neutral comments brings precision to {pct(g['precision'])}% ({c} of {a + n}). Across all {e} emotional comments, recall was {pct(g['recall'])}%. The model declined {pct(g['neutral_rejection'])}% of neutral comments. The margin is a score difference, so a narrow win can still yield a wrong answer."
+        "Software checks compare the saved models with the archived predictions and verify the split and vocabulary. To monitor performance on a new population, a reviewer would need independently labeled messages. A count of unfamiliar words alone cannot measure accuracy."
     )
 
 
 def limits():
     page("9   Limitations and threats to validity")
     para(
-        f"The Kaggle file contains only lowercase letters and spaces. It excludes emoji and punctuation before our analysis begins. Filtering removed {pct(audit['conflicting_records'] / audit['original_records'])}% of rows for label conflicts before deduplication. This may exclude difficult or ambiguous messages. The source’s sampling frame and the annotation history of individual messages are uncertain.",
-        "Selection bias.",
+        "The source represents English messages available through one preprocessed release. Its sampling frame and record-level annotation process are incompletely documented. Repeated phrases may make this corpus easier than current social-media traffic. The available fields cannot support evaluation across authors, events or time.",
+        "Corpus selection.",
     )
     para(
-        "The Reddit sample excludes mixed labels and 21 other emotion categories. Even identically named emotions may have different annotation conventions across the two sources. The training set includes Reddit comments, so these tests measure performance on unseen messages within two known sources. A third platform could yield different results.",
-        "Scope of transfer.",
+        f"Removing all contradictory groups excludes {pct(audit['conflicting_records'] / audit['original_records'])}% of source rows before deduplication. This label-dependent selection may disproportionately remove ambiguous or difficult examples. Exact normalized matches cannot cross partitions. Paraphrases, near-duplicates and repeated templates may remain. We did not quantify these forms of overlap.",
+        "Ambiguity and overlap.",
     )
     para(
-        "Exact normalized matches cannot cross partitions, but paraphrases, templates and shared authors may remain. Sarcasm, quoted speech and references to earlier replies often require context. We could not rule out exposure to public texts during encoder pretraining.",
-        "Dependence and context.",
+        "The CSV provides no punctuation or emoji to test. Sarcasm may depend on context outside the message. A token vocabulary cannot represent every spelling variant. A single target also obscures mixed emotions. These limitations constrain how scores can be interpreted even when the input is classified exactly as annotated.",
+        "Language and context.",
     )
     para(
-        "Class imbalance leaves few examples for some estimates, including 106 surprise messages in the primary test. The short-comment and vocabulary comparisons are exploratory. We conducted no significance tests. The very small validation gap in Table XI may change across samples or numerical libraries. Neutral prevalence affects interactive precision.",
-        "Uncertainty.",
+        "We evaluated one sample with one configuration per candidate. The surprise class has only 106 test messages. The exploratory wording analysis uses the same holdout and cannot support a new performance claim. No test of statistical significance was conducted. The historical report lacks a record-level manifest, so the original experiment cannot be reconstructed with certainty.",
+        "Evaluation scope.",
     )
     heading("10   Conclusion and future work", 1)
     para(
-        f"The original linear SVM led the primary comparison with {pct(svm['accuracy'])}% accuracy and {svm['macro_f1']:.4f} macro-F1. For short comments we favor the mixed word and character SVM. Its Reddit accuracy improved substantially while its fresh Kaggle accuracy declined slightly. The interactive model withheld a label on 193 of 622 emotional comments, a cost hidden by the six-way score."
+        f"The training-only selection rule favored the linear SVM. It reached {pct(svm['accuracy'])}% accuracy and {svm['macro_f1']:.4f} macro-F1 on the cleaned test sample. All four candidates used the same split and fold assignments. The SVM provides a strong baseline for comparable English posts. The concentration of repeated expressions and the errors on ambiguous messages limit how far we can generalize this score."
     )
     para(
-        "Future work should reserve an independently annotated sample from a third platform, group related posts before splitting and retain multilabel judgments. A deployment study could choose a margin based on the relative cost of an incorrect label and an unanswered message."
+        "A useful next study would group near-duplicate messages before splitting, collect independent annotations for conflicting texts and evaluate mixed labels explicitly. Character features could address unseen spellings. Testing punctuation, emoji and temporal generalization requires a separately licensed corpus that retains those signals and dates."
     )
     heading("Reproducibility statement")
     para(
-        "The source archive includes split identifiers, predictions, fitted models, both notebooks and the paper generator. In a fresh copy, install the pinned Python 3.12 dependencies and place Kaggle v1 [1] at data/text.csv. Run python verify_results.py --strict-reference to audit the archived results. Run python -m everyday.replay to rebuild the second study’s partitions and check each decision against the released models."
+        "The source package includes one notebook, the fitted pipelines, fold assignments, test predictions and the paper generator. In a fresh copy, install the pinned Python 3.12 requirements and run python verify_results.py --archive-only to check the files and recount the scores. This check works without downloading the corpus."
     )
-
     para(
-        "To retrain, follow the two README guides. Run the second experiment before overwriting the primary files, or use two fresh copies of the archive. Its comparison requires the exact original SVM and downloads the pinned GoEmotions files and MiniLM encoder. The primary experiment runs separately with python run_experiment.py --dataset data/text.csv."
+        "For full reproduction, place Kaggle v1 [1] at data/text.csv. Use python verify_results.py --strict-reference before retraining. Run python run_experiment.py --dataset data/text.csv and then python verify_results.py. The verifier reconstructs the split, checks the fitted vocabulary and predictions, and compares unrounded scores with the reference. The README also gives the command for checking the Word tables and figures."
     )
 
 
@@ -802,12 +704,12 @@ def main():
         methodology,
         setup,
         cv_page,
+        heldout,
         matrices,
+        classes,
         historical,
-        errors,
-        followup,
-        transfer,
         discussion,
+        practice,
         limits,
         references,
     ]:

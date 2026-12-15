@@ -76,3 +76,12 @@ def test_stratified_sample_split_and_training_folds():
             np.bincount(train.iloc[valid].label), np.bincount(train.label) // 5
         )
     assert sorted(validation_rows) == list(range(len(train)))
+
+
+def test_source_validation_rejects_edited_csv_before_sampling(tmp_path):
+    from src.data_loader import load_source
+
+    source = tmp_path / "text.csv"
+    source.write_text("text,label\nhello,1\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="SHA-256"):
+        load_source(source, load_config(ROOT))

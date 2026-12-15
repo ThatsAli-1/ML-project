@@ -1,6 +1,6 @@
 {
   "experiment": "milestone_reproduction",
-  "started_utc": "2026-12-14T16:43:04+00:00",
+  "started_utc": "2026-12-14T23:03:53+00:00",
   "dataset_sha256": "5f2254945d620f7013d8b516c1bde76791af54cc6c94984404c136886285b430",
   "split_sha256": "36f44516ee2fb7546da2837ed0eed5f572fb81adee86f1e873518c31006f7edc",
   "versions": {
@@ -38,11 +38,6 @@
     "sample_size": 20000,
     "train_size": 16000,
     "folds": 5,
-    "extension_seeds": [
-      7,
-      83,
-      137
-    ],
     "tfidf": {
       "analyzer": "word",
       "ngram_range": [
