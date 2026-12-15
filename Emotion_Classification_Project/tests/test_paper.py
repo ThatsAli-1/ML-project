@@ -28,7 +28,13 @@ def paper(tmp_path_factory):
 
 def test_paper_matches_one_held_out_comparison(paper):
     path, manifest = paper
-    assert "Social Media Text" in Document(path).core_properties.title
+    doc = Document(path)
+    byline = "by Ali Ahmed Albahrani, Muhanad Alsalem and Moaml Aldhneen"
+    assert "Social Media Text" in doc.core_properties.title
+    assert doc.core_properties.title.endswith(byline)
+    assert next(p.text for p in doc.paragraphs if p.style.name == "Title").endswith(
+        byline
+    )
     assert "I–IX" in check_paper(path, manifest)
 
 

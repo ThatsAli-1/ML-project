@@ -34,7 +34,12 @@ TEAM = [
     ["Muhanad Alsalem", "223012114", "Evaluation and report"],
     ["Moaml Aldhneen", "223045372", "Modeling"],
 ]
-doc = initialize(TITLE, ", ".join(row[0] for row in TEAM))
+AUTHORS = [row[0] for row in TEAM]
+BYLINE = "by " + ", ".join(AUTHORS[:-1]) + " and " + AUTHORS[-1]
+SOURCE_ZIP = (
+    "Source_Code_" + "-".join(name.replace(" ", "_") for name in AUTHORS) + ".zip"
+)
+doc = initialize(f"{TITLE} {BYLINE}", ", ".join(AUTHORS))
 snapshot = json.loads((HERE / "submission_manifest.json").read_text(encoding="utf-8"))
 for filename, digest in snapshot["artifact_sha256"].items():
     if sha256((ROOT / filename).read_bytes()).hexdigest() != digest:
@@ -169,6 +174,9 @@ def cover():
         True,
     )
     font(p.add_run(TITLE.split(": ")[1]), SERIF, 17, False)
+    byline = p.add_run("\n" + BYLINE)
+    font(byline, SERIF, 13.5)
+    byline.italic = True
     note = center(
         "A project submitted as a requirement for the course “Machine Learning (CS-415)”",
         11,
@@ -739,8 +747,9 @@ def appendix():
     page("10. Appendix")
     heading("A. All source code and supporting materials")
     para(
-        "Extract 02_Source_Code/Emotion_Classification_Project.zip. Open the folder containing requirements.txt and follow the README for Python 3.12 setup."
+        "In 02_Source_Code, extract the archive below. Open the folder containing requirements.txt and follow the README for Python 3.12 setup."
     )
+    center(SOURCE_ZIP, 9.5, "Liberation Mono", after=6)
     table(
         doc,
         ["Location in the source package", "Contents"],

@@ -85,7 +85,8 @@ def check_template(document, frozen):
         if row[0] != name or not row[1].startswith(role + ". "):
             raise ValueError(f"Incorrect team role for {name}.")
 
-    if "Emotion_Classification_Project.zip" not in text[10]:
+    tag = "-".join(name.replace(" ", "_") for name, _, _ in ROSTER)
+    if f"Source_Code_{tag}.zip" not in text[10]:
         raise ValueError("Missing source archive location.")
     locations = [path for row in cells(11)[1:] for path in row[0].split(", ")]
     root = Path(__file__).resolve().parents[1]
@@ -131,6 +132,8 @@ def check_paper(path, frozen):
     document = Document(path)
     check_template(document, frozen)
     title = "Emotion Classification in Social Media Text Using Machine Learning: A Comparative and Reproducible Study"
+    authors = [row[0] for row in ROSTER]
+    title += " by " + ", ".join(authors[:-1]) + " and " + authors[-1]
     printed = next(p.text for p in document.paragraphs if p.style.name == "Title")
     if " ".join(printed.split()) != title or document.core_properties.title != title:
         raise ValueError("Incorrect cover or document title")

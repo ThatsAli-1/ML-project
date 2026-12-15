@@ -48,6 +48,6 @@ The earlier course milestone reported 3,823 correct classifications (95.58%) and
 Re-exporting a document can change its bytes. The following SHA-256 digests identify the separately supplied copies.
 
 ```text
-9b5462155208c4c8e42400556f5800b89f7caaf7db52985b7f4b7f0a3238b9ca  Final_Research_Paper.pdf
-455b96643f0bf5802c2e133254db68cd84dc347f67ab5d4f91185f914a3cc02a  Final_Research_Paper.docx
+2d0383eb153882fe9b56feb53c5e0e26135bd8e505ef3aab18f92bc951ab249d  Final_Research_Paper.pdf
+0d51b48e5bfeef2cf035f51be23cb296343ab33081acb521969d6abf499f52c1  Final_Research_Paper.docx
 ```

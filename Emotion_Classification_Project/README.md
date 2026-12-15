@@ -1,4 +1,4 @@
-# Emotion Classification in Social Media Text Using Machine Learning: A Comparative and Reproducible Study
+# Emotion Classification in Social Media Text Using Machine Learning: A Comparative and Reproducible Study by Ali Ahmed Albahrani, Muhanad Alsalem and Moaml Aldhneen
 
 **King Faisal University · Computer Science, CCSIT · Machine Learning (CS-415)**
 
@@ -25,11 +25,13 @@ The [course template checklist](results/qa_summary.md#course-template-checklist)
 
 ## 1. Set up Python
 
-If you downloaded `Final_Submission.zip`, extract it, open `Final_Submission/02_Source_Code` and extract `Emotion_Classification_Project.zip` there. If you cloned the repository, run `cd Emotion_Classification_Project` from the repository root. Start all commands in the directory that contains **both** `predict.py` and `requirements.txt`.
+If you downloaded `CS415_Emotion_Classification_Ali_Ahmed_Albahrani-Muhanad_Alsalem-Moaml_Aldhneen.zip`, extract it, open `Final_Submission/02_Source_Code` and extract `Source_Code_Ali_Ahmed_Albahrani-Muhanad_Alsalem-Moaml_Aldhneen.zip` there. If you cloned the repository, run `cd Emotion_Classification_Project` from the repository root. Start all commands in the directory that contains **both** `predict.py` and `requirements.txt`.
 
 Use 64-bit **Python 3.12**. Choose the commands for your terminal. The saved scikit-learn pipelines rely on the pinned package versions. Only load joblib files from a trusted source.
 
 ### Windows Git Bash
+
+On Windows, extract both ZIPs to short paths to avoid the Windows path length limit. For example, extract the outer ZIP to `C:\ML` and the inner ZIP directly into `02_Source_Code`.
 
 ```bash
 ls requirements.txt predict.py

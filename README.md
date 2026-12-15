@@ -1,10 +1,10 @@
-# Emotion Classification in Social Media Text Using Machine Learning: A Comparative and Reproducible Study
+# Emotion Classification in Social Media Text Using Machine Learning: A Comparative and Reproducible Study by Ali Ahmed Albahrani, Muhanad Alsalem and Moaml Aldhneen
 
 King Faisal University · Computer Science · CS-415 · Final submission
 
-**[Download the complete submission](https://github.com/ThatsAli-1/ML-project/raw/refs/heads/main/Final_Submission.zip)**
+**[Download the complete submission](https://github.com/ThatsAli-1/ML-project/raw/refs/heads/main/CS415_Emotion_Classification_Ali_Ahmed_Albahrani-Muhanad_Alsalem-Moaml_Aldhneen.zip)**
 
-[Read the paper](Final_Submission/01_Research_Paper/Final_Research_Paper.pdf) · [Edit in Word](Final_Submission/01_Research_Paper/Final_Research_Paper.docx) · [Download the code and trained models](https://github.com/ThatsAli-1/ML-project/raw/refs/heads/main/Final_Submission/02_Source_Code/Emotion_Classification_Project.zip) · [Testing guide](Emotion_Classification_Project/README.md)
+[Read the paper](Final_Submission/01_Research_Paper/Final_Research_Paper.pdf) · [Edit in Word](Final_Submission/01_Research_Paper/Final_Research_Paper.docx) · [Download the code and trained models](https://github.com/ThatsAli-1/ML-project/raw/refs/heads/main/Final_Submission/02_Source_Code/Source_Code_Ali_Ahmed_Albahrani-Muhanad_Alsalem-Moaml_Aldhneen.zip) · [Testing guide](Emotion_Classification_Project/README.md)
 
 [Check all 11 course requirements by page](Emotion_Classification_Project/results/qa_summary.md#course-template-checklist). The 15-page paper includes the outcomes list on page 13, references and team roles on page 14, and the appendix and ethics disclosure on page 15. The source ZIP contains the same code as the project folder.
 
@@ -23,7 +23,9 @@ Which classifier best distinguishes sadness, joy, love, anger, fear and surprise
 
 ## Run the saved model on Windows
 
-1. Extract `Final_Submission.zip`. Open `Final_Submission/02_Source_Code` and extract `Emotion_Classification_Project.zip`. For a Git clone, open the existing [project folder](Emotion_Classification_Project/).
+On Windows, extract both ZIPs to short paths to avoid the Windows path length limit. For example, extract the outer ZIP to `C:\ML` and the inner ZIP directly into `02_Source_Code`.
+
+1. Extract `CS415_Emotion_Classification_Ali_Ahmed_Albahrani-Muhanad_Alsalem-Moaml_Aldhneen.zip`. Open `Final_Submission/02_Source_Code` and extract `Source_Code_Ali_Ahmed_Albahrani-Muhanad_Alsalem-Moaml_Aldhneen.zip`. For a Git clone, open the existing [project folder](Emotion_Classification_Project/).
 2. Open **Git Bash** in the folder containing both `requirements.txt` and `predict.py`. Use 64-bit Python 3.12.
 3. Run the commands below. The saved model and the offline checks work without a Kaggle download.
 
@@ -53,9 +55,9 @@ The [implementation guide](Emotion_Classification_Project/README.md#4-system-des
 
 ## Check a ZIP download
 
-Run `sha256sum Final_Submission.zip` in Git Bash from the download folder and compare the digest below. The second digest identifies the inner source ZIP.
+Run `sha256sum CS415_Emotion_Classification_Ali_Ahmed_Albahrani-Muhanad_Alsalem-Moaml_Aldhneen.zip` in Git Bash from the download folder and compare the digest below. The second digest identifies the inner source ZIP.
 
 ```text
-8f7a1828d3cadb591e37b313e5f044914277756bbd5cd271d435bedddb011308  Final_Submission.zip
-ba17a89509d309adf11ea2336fec51e3791e339186a1467e8ce9bda1b2f5b5d5  Emotion_Classification_Project.zip
+0bf52d77e57e5e31e17c9ff208e03f62664fe1920c724705acec4f42fbebd436  CS415_Emotion_Classification_Ali_Ahmed_Albahrani-Muhanad_Alsalem-Moaml_Aldhneen.zip
+47e71555aa0526f3c2c25cf1f82b4130165546d2136b78c64e9ab73681f48fd0  Source_Code_Ali_Ahmed_Albahrani-Muhanad_Alsalem-Moaml_Aldhneen.zip
 ```
